@@ -13,7 +13,7 @@
 
 <resources>
     <string name="exteraAppName" translatable="false">rynuluGram</string>
-    <string name="Preferences">exteraGram Preferences</string>
+    <string name="Preferences">rynuluGram Preferences</string>
 
     <!-- Main Menu -->
     <string name="Links">Links</string>
