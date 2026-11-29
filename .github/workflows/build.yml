@@ -1,0 +1,42 @@
+name: Build APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SDK and NDK
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
+      - name: Create keystore and API_KEYS
+        run: |
+          KS_PASS=$(openssl rand -hex 12)
+          mkdir -p TMessagesProj/config
+          keytool -genkeypair -keystore TMessagesProj/config/exteraGram.jks -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=rynulu"
+          cat > API_KEYS <<EOF
+          APP_ID = ${{ secrets.APP_ID }}
+          APP_HASH = "${{ secrets.APP_HASH }}"
+          MAPS_V2_API = none
+          SIGNING_KEY_PASSWORD = $KS_PASS
+          SIGNING_KEY_ALIAS = mykey
+          SIGNING_KEY_STORE_PASSWORD = $KS_PASS
+          EOF
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj:assembleFullArm64Debug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rynuluGram-apk
+          path: TMessagesProj/build/outputs/apk/**/*.apk
