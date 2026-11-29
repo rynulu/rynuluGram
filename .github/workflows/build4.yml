@@ -25,6 +25,7 @@ jobs:
           sed -i -E 's/("package_name"[[:space:]]*:[[:space:]]*")[^"]+"/\1com.rynulugram.messenger"/' TMessagesProj/google-services.json
       - name: Replace app icon
         run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
           IM=$(command -v magick || command -v convert)
           D=TMessagesProj/src/main/res-appicons
           gen() {
