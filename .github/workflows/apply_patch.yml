@@ -1,0 +1,28 @@
+name: Apply patch
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Имя файла патча"
+        required: true
+        default: "textblur_patch3.py"
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: python3 "$SCRIPT"
+      - name: Commit
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "No changes" || git commit -m "Apply patch $SCRIPT"
+          git push
