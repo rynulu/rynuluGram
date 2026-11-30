@@ -534,10 +534,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         val before = textBlurStyle
         val card = TextBlurSheetView(context, { textBlurStyle }, { textBlurStyle = it })
         val sheet = BottomSheet.Builder(context).setCustomView(card).show()
-        sheet.setOnDismissListener {
+        sheet.setOnDismissListener(Runnable {
             if (textBlurStyle != before) parentLayout.rebuildFragments(0)
             listView.adapter.update(true)
-        }
+        })
     }
 
     private fun updateReplySettings() {
