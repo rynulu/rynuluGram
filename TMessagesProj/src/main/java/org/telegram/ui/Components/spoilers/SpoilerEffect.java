@@ -312,6 +312,12 @@ public class SpoilerEffect extends Drawable {
             return;
         }
 
+        final int textBlurStyle = TextBlurRenderer.getStyle();
+        if (textBlurStyle != TextBlurRenderer.STYLE_DOTS) {
+            TextBlurRenderer.draw(canvas, bounds, lastColor, mAlpha, textBlurStyle);
+            return;
+        }
+
         final Paint shaderPaint = SpoilerEffectBitmapFactory.getInstance().getPaint();
         shaderPaint.setColorFilter(colorFilter);
 

@@ -1414,4 +1414,9 @@
     <string name="MaximumReactionsGroupValue_many">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupValue_other">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupInfo">Ограничьте количество разных реакций, которые можно поставить на сообщение, включая уже отправленные.</string>
+    <string name="TextBlurTitle">Размытие текста</string>
+    <string name="TextBlurDots">Точки</string>
+    <string name="TextBlurMosaic">Мозаика</string>
+    <string name="TextBlurSoft">Мягкое</string>
+    <string name="TextBlurLines">Строки</string>
 </resources>

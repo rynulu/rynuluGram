@@ -42,6 +42,7 @@ import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.ActionBarMenuItem
+import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.INavigationLayout.REBUILD_FLAG_REBUILD_LAST
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.TextCell
@@ -138,7 +139,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         PAUSE_ON_MINIMIZE_VIDEO,
         PAUSE_ON_MINIMIZE_VOICE,
         PAUSE_ON_MINIMIZE_ROUND,
-        SHOW_FORWARDS_COUNT;
+        SHOW_FORWARDS_COUNT,
+        TEXT_BLUR;
 
         val id: Int = ordinal + 1
     }
@@ -151,6 +153,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
     private lateinit var doubleTapSeekDurationOptions: Array<CharSequence>
     private lateinit var cameraTypeOptions: Array<CharSequence>
     private lateinit var recognitionLanguageOptions: Array<CharSequence>
+    private lateinit var textBlurOptions: Array<CharSequence>
 
     private var resetItem: ActionBarMenuItem? = null
     private var stickerSizeCell: SliderPreviewCell? = null
@@ -259,6 +262,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             "Camera 1",
             "Camera 2",
             "Camera X"
+        )
+        textBlurOptions = arrayOf(
+            getString(R.string.TextBlurDots),
+            getString(R.string.TextBlurMosaic),
+            getString(R.string.TextBlurSoft),
+            getString(R.string.TextBlurLines)
         )
         recognitionLanguageOptions = languageCodes.map {
             RecognitionModelDialogs.getRecognitionLanguageOption(it)
@@ -382,6 +391,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.MessagesChartTitle)))
         items.add(UItem.asCustom(ChatsItem.MESSAGES_PREVIEW.id, messagesPreviewCell))
+        items.add(uButton(ChatsItem.TEXT_BLUR, getString(R.string.TextBlurTitle), value = textBlurOptions[textBlurStyle.ordinal], linkAlias = "textBlur"))
         items.add(uCheck(ChatsItem.REMOVE_MESSAGE_TAIL, getString(R.string.RemoveMessageTail), removeMessageTail, linkAlias = "removeMessageTail"))
         items.add(uCheck(ChatsItem.REPLACE_EDITED_WITH_ICON, LocaleController.formatString(R.string.ReplaceEditedWithIcon, getString(R.string.EditedMessage)), replaceEditedWithIcon, linkAlias = "replaceEditedWithIcon"))
         items.add(uCheck(ChatsItem.SHOW_ONLINE_STATUS, getString(R.string.ShowOnlineStatus), showOnlineStatus, linkAlias = "showOnlineStatus"))
@@ -498,6 +508,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             }
             ChatsItem.MESSAGE_MENU, ChatsItem.COPY_PHOTO, ChatsItem.SAVE, ChatsItem.REPEAT, ChatsItem.CLEAR, ChatsItem.HISTORY, ChatsItem.REPORT, ChatsItem.GENERATE, ChatsItem.DETAILS -> messageMenu.onClick(item)
             ChatsItem.GROUP_MESSAGE_MENU -> toggleBooleanSettingAndRefresh(item) { groupMessageMenu = it }
+            ChatsItem.TEXT_BLUR -> showTextBlurSheet()
             ChatsItem.SPEECH_RECOGNITION_LANGUAGE -> handleSpeechRecognitionLanguageClick(item)
             ChatsItem.POST_PROCESSING_WITH_AI -> toggleBooleanSettingAndRefresh(item) { postprocessingWithAi = it }
             ChatsItem.DELETE_RECOGNITION_MODEL -> handleDeleteRecognitionModelClick()
@@ -516,6 +527,16 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.UNMUTE_WITH_VOLUME_BUTTONS -> toggleBooleanSettingAndRefresh(item) { unmuteWithVolumeButtons = it }
             ChatsItem.PAUSE_ON_MINIMIZE, ChatsItem.PAUSE_ON_MINIMIZE_VIDEO, ChatsItem.PAUSE_ON_MINIMIZE_VOICE, ChatsItem.PAUSE_ON_MINIMIZE_ROUND -> pauseOnMinimize.onClick(item)
             else -> {}
+        }
+    }
+
+    private fun showTextBlurSheet() {
+        val before = textBlurStyle
+        val card = TextBlurSheetView(context, { textBlurStyle }, { textBlurStyle = it })
+        val sheet = BottomSheet.Builder(context).setCustomView(card).show()
+        sheet.setOnDismissListener {
+            if (textBlurStyle != before) parentLayout.rebuildFragments(0)
+            listView.adapter.update(true)
         }
     }
 

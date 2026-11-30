@@ -125,6 +125,13 @@ enum class StickerTimeMode(override val prefId: Int) : PrefEnum {
     HIDDEN(2)
 }
 
+enum class TextBlurStyle(override val prefId: Int) : PrefEnum {
+    DOTS(0),
+    MOSAIC(1),
+    SOFT(2),
+    LINES(3)
+}
+
 enum class VideoMessagesCamera(override val prefId: Int) : PrefEnum {
     FRONT(0),
     REAR(1),
@@ -313,6 +320,7 @@ var showFeedUnreadCounter by BooleanPref(true)
 // Chats
 var stickerSize by FloatPref(12.0f)
 var stickerTimeMode by EnumPref(StickerTimeMode.DEFAULT)
+var textBlurStyle by EnumPref(TextBlurStyle.DOTS)
 var replyColors by BooleanPref(true)
 var replyEmoji by BooleanPref(true)
 var replyBackground by BooleanPref(true)
