@@ -12,7 +12,7 @@ import com.exteragram.messenger.ExteraConfig;
 import org.telegram.messenger.AndroidUtilities;
 
 /**
- * Alternative looks for hidden (spoiler) text.
+ * Alternative looks for hidden (spoiler) text, all of them animated and with feathered edges.
  * DOTS is the stock particle effect, drawn by SpoilerEffect itself.
  */
 public final class TextBlurRenderer {
@@ -23,6 +23,8 @@ public final class TextBlurRenderer {
     public static final int STYLE_LINES = 3;
 
     private static final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final float[] SOFT_POSITIONS = {0f, 0.3f, 0.55f, 0.8f, 1f};
+    private static final float TWO_PI = (float) (Math.PI * 2.0);
     private static RadialGradient softShader;
     private static int softShaderRgb;
 
@@ -37,25 +39,29 @@ public final class TextBlurRenderer {
         }
     }
 
-    public static void draw(Canvas canvas, Rect bounds, int color, int alpha, int style) {
+    public static void draw(Canvas canvas, Rect bounds, int color, int alpha, int style, long uptimeMillis) {
         if (bounds.isEmpty() || Color.alpha(color) == 0) {
             return;
         }
         final int baseAlpha = Math.round(Color.alpha(color) * (alpha / 255f));
         final int rgb = color & 0x00FFFFFF;
+        final float t = (uptimeMillis % 3600000L) / 1000f;
         final int save = canvas.save();
-        canvas.clipRect(bounds);
         paint.setStyle(Paint.Style.FILL);
         paint.setShader(null);
         switch (style) {
             case STYLE_MOSAIC:
-                drawMosaic(canvas, bounds, rgb, baseAlpha);
+                final int pad = AndroidUtilities.dp(8f);
+                canvas.clipRect(bounds.left - pad, bounds.top, bounds.right + pad, bounds.bottom);
+                drawMosaic(canvas, bounds, rgb, baseAlpha, t);
                 break;
             case STYLE_SOFT:
-                drawSoft(canvas, bounds, rgb, baseAlpha);
+                // no clipping: the fog fades out by itself and spills a little past the text
+                drawSoft(canvas, bounds, rgb, baseAlpha, t);
                 break;
             case STYLE_LINES:
-                drawLines(canvas, bounds, rgb, baseAlpha);
+                canvas.clipRect(bounds);
+                drawLines(canvas, bounds, rgb, baseAlpha, t);
                 break;
             default:
                 break;
@@ -71,7 +77,17 @@ public final class TextBlurRenderer {
         return (h & 0xFFFF) / 65535f;
     }
 
-    private static void drawMosaic(Canvas canvas, Rect b, int rgb, int baseAlpha) {
+    private static float smooth(float x) {
+        if (x < 0f) {
+            x = 0f;
+        } else if (x > 1f) {
+            x = 1f;
+        }
+        return x * x * (3f - 2f * x);
+    }
+
+    /** Pixels that flicker softly; the outer cells fade out so the edges are fuzzy. */
+    private static void drawMosaic(Canvas canvas, Rect b, int rgb, int baseAlpha, float t) {
         final float target = AndroidUtilities.dpf2(3.6f);
         final int cols = Math.max(1, Math.round(b.width() / target));
         final int rows = Math.max(1, Math.round(b.height() / target));
@@ -79,40 +95,62 @@ public final class TextBlurRenderer {
         final float ch = b.height() / (float) rows;
         final float gap = Math.min(1f, Math.min(cw, ch) * 0.12f);
         final int seed = b.left * 31 + b.top * 17;
+        final float phase = t * 7f;
+        final int f0 = (int) Math.floor(phase);
+        final float mix = smooth(phase - f0);
         for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                final float n = noise(c, r, seed);
-                if (n < 0.14f) {
+            final float ey = smooth(Math.min(r + 0.5f, rows - r - 0.5f) / 1.6f);
+            for (int c = -1; c <= cols; c++) {
+                final float dx = Math.min(c + 0.5f, cols - c - 0.5f);
+                final float fade = smooth((dx + 1.5f) / 5f) * (0.25f + 0.75f * ey);
+                if (fade <= 0.01f) {
                     continue;
                 }
-                final float a = 0.30f + 0.70f * ((n - 0.14f) / 0.86f);
+                final float n = noise(c, r, seed + f0) * (1f - mix) + noise(c, r, seed + f0 + 1) * mix;
+                if (n < 0.12f) {
+                    continue;
+                }
+                final float a = (0.25f + 0.75f * ((n - 0.12f) / 0.88f)) * fade;
                 paint.setColor(rgb | (Math.round(baseAlpha * a) << 24));
                 final float l = b.left + c * cw;
-                final float t = b.top + r * ch;
-                canvas.drawRect(l, t, l + cw - gap, t + ch - gap, paint);
+                final float tp = b.top + r * ch;
+                canvas.drawRect(l, tp, l + cw - gap, tp + ch - gap, paint);
             }
         }
     }
 
-    private static void drawSoft(Canvas canvas, Rect b, int rgb, int baseAlpha) {
+    /** Drifting fog made of overlapping soft blobs. */
+    private static void drawSoft(Canvas canvas, Rect b, int rgb, int baseAlpha, float t) {
         if (softShader == null || softShaderRgb != rgb) {
-            softShader = new RadialGradient(0f, 0f, 1f, new int[]{rgb | 0xFF000000, rgb}, null, Shader.TileMode.CLAMP);
+            softShader = new RadialGradient(0f, 0f, 1f,
+                    new int[]{rgb | 0xFF000000, rgb | 0xB0000000, rgb | 0x55000000, rgb | 0x14000000, rgb},
+                    SOFT_POSITIONS, Shader.TileMode.CLAMP);
             softShaderRgb = rgb;
         }
         paint.setShader(softShader);
         final float h = b.height();
-        final float step = Math.max(AndroidUtilities.dpf2(4f), h * 0.42f);
+        final float w = b.width();
+        final float step = Math.max(AndroidUtilities.dpf2(3f), h * 0.26f);
+        final int count = Math.max(2, (int) Math.ceil(w / step) + 1);
+        final float spacing = w / (count - 1);
         final float cy = b.centerY();
         final int seed = b.left * 13 + b.top * 7;
-        int i = 0;
-        for (float x = b.left; x < b.right + step; x += step, i++) {
+        for (int i = 0; i < count; i++) {
             final float n1 = noise(i, 1, seed);
             final float n2 = noise(i, 2, seed);
-            final float rx = step * (1.0f + 0.7f * n1);
-            final float ry = h * (0.55f + 0.30f * n2);
-            paint.setAlpha(Math.round(baseAlpha * (0.38f + 0.30f * n2)));
+            final float n3 = noise(i, 5, seed);
+            final float cx = b.left + i * spacing
+                    + (float) Math.sin(t * (0.5f + 0.5f * n1) + n2 * TWO_PI) * step * 0.9f;
+            final float cyy = cy + (float) Math.sin(t * (0.4f + 0.5f * n2) + n3 * TWO_PI) * h * 0.12f;
+            final float rx = step * (2.4f + 0.9f * n1 + 0.25f * (float) Math.sin(t * 0.9f + n3 * TWO_PI));
+            final float ry = h * (0.62f + 0.22f * n2 + 0.08f * (float) Math.sin(t * 0.7f + n1 * TWO_PI));
+            float a = (0.34f + 0.22f * n2) * (0.8f + 0.2f * (float) Math.sin(t * 0.8f + n3 * TWO_PI));
+            if (i == 0 || i == count - 1) {
+                a *= 0.8f;
+            }
+            paint.setAlpha(Math.round(baseAlpha * a));
             canvas.save();
-            canvas.translate(x, cy + (n1 - 0.5f) * h * 0.2f);
+            canvas.translate(cx, cyy);
             canvas.scale(rx, ry);
             canvas.drawCircle(0f, 0f, 1f, paint);
             canvas.restore();
@@ -120,17 +158,30 @@ public final class TextBlurRenderer {
         paint.setShader(null);
     }
 
-    private static void drawLines(Canvas canvas, Rect b, int rgb, int baseAlpha) {
+    /** Thin lines with a brightness wave running along them; the ends fade out. */
+    private static void drawLines(Canvas canvas, Rect b, int rgb, int baseAlpha, float t) {
         final float pitch = AndroidUtilities.dpf2(3.4f);
-        final float thick = AndroidUtilities.dpf2(1.4f);
+        final float thick = AndroidUtilities.dpf2(1.5f);
         final int rows = Math.max(1, (int) (b.height() / pitch));
         final float offset = (b.height() - rows * pitch) / 2f + (pitch - thick) / 2f;
-        final int seed = b.top;
+        final float seg = AndroidUtilities.dpf2(3f);
+        final int segs = Math.max(1, (int) Math.ceil(b.width() / seg));
         for (int r = 0; r < rows; r++) {
-            final float n = noise(r, 3, seed);
-            paint.setColor(rgb | (Math.round(baseAlpha * (0.55f + 0.35f * n)) << 24));
             final float y = b.top + offset + r * pitch;
-            canvas.drawRect(b.left, y, b.right, y + thick, paint);
+            final float rowPhase = r * 1.7f;
+            for (int i = 0; i < segs; i++) {
+                final float dx = Math.min(i + 0.5f, segs - i - 0.5f);
+                final float fade = smooth(dx / 5f);
+                final float wave = 0.5f + 0.5f * (float) Math.sin(i * 0.33f - t * 2.4f + rowPhase);
+                final float a = (0.15f + 0.80f * wave) * fade;
+                if (a <= 0.01f) {
+                    continue;
+                }
+                paint.setColor(rgb | (Math.round(baseAlpha * a) << 24));
+                final float l = b.left + i * seg;
+                final float rt = (i == segs - 1) ? b.right : l + seg;
+                canvas.drawRect(l, y, rt, y + thick, paint);
+            }
         }
     }
 }

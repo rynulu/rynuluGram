@@ -314,7 +314,10 @@ public class SpoilerEffect extends Drawable {
 
         final int textBlurStyle = TextBlurRenderer.getStyle();
         if (textBlurStyle != TextBlurRenderer.STYLE_DOTS) {
-            TextBlurRenderer.draw(canvas, bounds, lastColor, mAlpha, textBlurStyle);
+            TextBlurRenderer.draw(canvas, bounds, lastColor, mAlpha, textBlurStyle, android.os.SystemClock.uptimeMillis());
+            if (LiteMode.isEnabled(LiteMode.FLAG_CHAT_SPOILER)) {
+                Choreographer60FpsContent.getInstance().postInvalidateDrawable(this);
+            }
             return;
         }
 
