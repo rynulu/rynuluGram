@@ -64,25 +64,101 @@ public final class QrGlass {
         return (int) (255 * Math.max(0f, Math.min(1f, alpha)) * (light ? 1f : 0x14 / (float) 0x40));
     }
 
-    /** The sheen over the top of r, inside the caller's clip of the glass shape. */
+    // ---- sheen side / width (settings): 0 left, 1 right, 2 top (the stock look), 3 bottom; width 0..100% of SHEEN_DP.
+    // Left / right: the same ramp turned sideways and sheared into a diagonal strip along the edge.
+
+    private static final int SIDE_LEFT = 0, SIDE_RIGHT = 1, SIDE_TOP = 2, SIDE_BOTTOM = 3;
+    private static Bitmap sheenRampH;
+    private static BitmapShader sheenShaderH;
+
+    private static Bitmap sheenRampH() {
+        if (sheenRampH == null) {
+            final int n = 64;
+            final int[] px = new int[n];
+            for (int j = 0; j < n; j++) px[j] = ((int) (0x40 * (1f - (j + 0.5f) / n) + 0.5f) << 24) | 0xFFFFFF;
+            sheenRampH = Bitmap.createBitmap(px, n, 1, Bitmap.Config.ARGB_8888);
+        }
+        return sheenRampH;
+    }
+
+    private static int sheenSide() {
+        final int side = ExteraConfig.getGlassSheenSide();
+        return side < SIDE_LEFT || side > SIDE_BOTTOM ? SIDE_TOP : side;
+    }
+
+    private static float sheenSize() {
+        final int pct = Math.max(0, Math.min(100, ExteraConfig.getGlassSheenWidth()));
+        return dpf2(SHEEN_DP) * pct / 100f;
+    }
+
+    /** x shift per unit of y for the diagonal strip: the lean stays small compared to the strip itself. */
+    private static float sheenSkew(float size, float halfHeight) {
+        return -Math.min(0.35f, size * 0.4f / Math.max(1f, halfHeight));
+    }
+
+    /** The sheen along the chosen edge of r, inside the caller's clip of the glass shape. */
     static void drawSheen(Canvas c, RectF r, boolean light, float alpha) {
         if (ExteraConfig.getGlassOutlineStyle() != GlassOutlineStyle.GLARE) return;
-        sheenDst.set(r.left, r.top, r.right, r.top + Math.min(r.height(), dp(SHEEN_DP)));
+        final float size = sheenSize();
+        if (size < 0.5f) return;
+        final int side = sheenSide();
+        final float hw = r.width() / 2f, hh = r.height() / 2f;
         sheenPaint.setAlpha(sheenAlpha(light, alpha));
-        c.drawBitmap(sheenRamp(), null, sheenDst, sheenPaint);
+        final int save = c.save();
+        c.translate(r.centerX(), r.centerY());
+        if (side == SIDE_LEFT || side == SIDE_RIGHT) {
+            c.skew(sheenSkew(size, hh), 0f);
+            if (side == SIDE_RIGHT) c.scale(-1f, 1f);
+            sheenDst.set(-hw, -hh, -hw + Math.min(r.width(), size), hh);
+            c.drawBitmap(sheenRampH(), null, sheenDst, sheenPaint);
+        } else {
+            if (side == SIDE_BOTTOM) c.scale(1f, -1f);
+            sheenDst.set(-hw, -hh, hw, -hh + Math.min(r.height(), size));
+            c.drawBitmap(sheenRamp(), null, sheenDst, sheenPaint);
+        }
+        c.restoreToCount(save);
     }
 
     /** The sheen of a rounded rect without a clip: the ramp as a shader of the rounded rect itself. */
     public static void drawSheenRound(Canvas c, RectF r, float radius, boolean light, float alpha) {
         if (ExteraConfig.getGlassOutlineStyle() != GlassOutlineStyle.GLARE) return;
-        final Bitmap ramp = sheenRamp();
-        if (sheenShader == null) {
-            sheenShader = new BitmapShader(ramp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); // below the ramp: 0
+        final float size = sheenSize();
+        if (size < 0.5f) return;
+        final int side = sheenSide();
+        if (side == SIDE_LEFT || side == SIDE_RIGHT) {
+            final Bitmap ramp = sheenRampH();
+            if (sheenShaderH == null) {
+                sheenShaderH = new BitmapShader(ramp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            }
+            final float sx = Math.min(r.width(), size) / ramp.getWidth();
+            final float sy = r.height() / ramp.getHeight();
+            if (side == SIDE_LEFT) {
+                sheenMatrix.setScale(sx, sy);
+                sheenMatrix.postTranslate(r.left, r.top);
+            } else {
+                sheenMatrix.setScale(-sx, sy);
+                sheenMatrix.postTranslate(r.right, r.top);
+            }
+            sheenMatrix.postSkew(sheenSkew(size, r.height() / 2f), 0f, r.centerX(), r.centerY());
+            sheenShaderH.setLocalMatrix(sheenMatrix);
+            sheenRoundPaint.setShader(sheenShaderH);
+        } else {
+            final Bitmap ramp = sheenRamp();
+            if (sheenShader == null) {
+                sheenShader = new BitmapShader(ramp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); // below the ramp: 0
+            }
+            final float sx = r.width() / ramp.getWidth();
+            final float sy = Math.min(r.height(), size) / ramp.getHeight();
+            if (side == SIDE_TOP) {
+                sheenMatrix.setScale(sx, sy);
+                sheenMatrix.postTranslate(r.left, r.top);
+            } else {
+                sheenMatrix.setScale(sx, -sy);
+                sheenMatrix.postTranslate(r.left, r.bottom);
+            }
+            sheenShader.setLocalMatrix(sheenMatrix);
             sheenRoundPaint.setShader(sheenShader);
         }
-        sheenMatrix.setScale(r.width() / ramp.getWidth(), Math.min(r.height(), dp(SHEEN_DP)) / ramp.getHeight());
-        sheenMatrix.postTranslate(r.left, r.top);
-        sheenShader.setLocalMatrix(sheenMatrix);
         sheenRoundPaint.setAlpha(sheenAlpha(light, alpha));
         c.drawRoundRect(r, radius, radius, sheenRoundPaint);
     }
@@ -94,6 +170,12 @@ public final class QrGlass {
     private static final HashMap<Long, Bitmap> rimBakes = new HashMap<>();
     private static final SweepGradient[] rimSweeps = new SweepGradient[RimTune.NG];
     private static int rimVersion = -1;
+    private static int rimBakedColor = 0xFFFFFFFF;
+
+    /** The outline's color from the settings (opaque). */
+    private static int rimColor() {
+        return ExteraConfig.getGlassOutlineColor() | 0xFF000000;
+    }
     private static final Paint rimPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
     private static final Rect rimSrc = new Rect();
     private static final RectF rimDst = new RectF();
@@ -162,8 +244,10 @@ public final class QrGlass {
 
     /** The dark ring's sweeps a(θ) = tb + (dA − tb)·|cos θ|^exp (73 stops, every 5°), black at that alpha; per group. */
     private static void ensureRims() {
-        if (rimVersion == RimTune.version) return;
+        final int rimColor = rimColor();
+        if (rimVersion == RimTune.version && rimBakedColor == rimColor) return;
         rimVersion = RimTune.version;
+        rimBakedColor = rimColor;
         rimBakes.clear();
         final int n = 73;
         for (int k = 0; k < RimTune.NG; k++) {
@@ -207,7 +291,7 @@ public final class QrGlass {
         }
         // 2) the white crescents inside: the shape minus itself shifted along the light (down for the top one)
         final Paint white = new Paint(Paint.ANTI_ALIAS_FLAG);
-        white.setColor(Color.WHITE);
+        white.setColor(rimColor());
         final Path a = new Path(), cut = new Path();
         final RectF shifted = new RectF();
         for (int pass = 0; pass < 2; pass++) {

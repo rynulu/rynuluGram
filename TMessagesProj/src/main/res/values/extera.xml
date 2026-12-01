@@ -1472,4 +1472,23 @@
     <string name="MotionBlurWeak">Weak</string>
     <string name="MotionBlurMedium">Medium</string>
     <string name="MotionBlurStrong">Strong</string>
+    <string name="GlassPreviewText1">Sheen and outline, like this</string>
+    <string name="GlassPreviewText2">Looks expensive</string>
+    <string name="GlassOutlineColor">Outline color</string>
+    <string name="GlassColorWhite">White</string>
+    <string name="GlassColorPink">Pink</string>
+    <string name="GlassColorOrange">Orange</string>
+    <string name="GlassColorGreen">Green</string>
+    <string name="GlassColorBlue">Blue</string>
+    <string name="GlassColorPurple">Purple</string>
+    <string name="GlassColorCustom">Custom color</string>
+    <string name="GlassColorHue">Hue</string>
+    <string name="GlassColorSaturation">Saturation</string>
+    <string name="GlassColorBrightness">Brightness</string>
+    <string name="GlassSheenSide">Sheen side</string>
+    <string name="GlassSideLeft">Left</string>
+    <string name="GlassSideRight">Right</string>
+    <string name="GlassSideTop">Top</string>
+    <string name="GlassSideBottom">Bottom</string>
+    <string name="GlassSheenWidth">Sheen width</string>
 </resources>

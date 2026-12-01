@@ -1426,4 +1426,23 @@
     <string name="MotionBlurWeak">Слабая</string>
     <string name="MotionBlurMedium">Средняя</string>
     <string name="MotionBlurStrong">Сильная</string>
+    <string name="GlassPreviewText1">Блик и контур — вот так</string>
+    <string name="GlassPreviewText2">Выглядит дорого</string>
+    <string name="GlassOutlineColor">Цвет контура</string>
+    <string name="GlassColorWhite">Белый</string>
+    <string name="GlassColorPink">Розовый</string>
+    <string name="GlassColorOrange">Оранжевый</string>
+    <string name="GlassColorGreen">Зелёный</string>
+    <string name="GlassColorBlue">Голубой</string>
+    <string name="GlassColorPurple">Фиолетовый</string>
+    <string name="GlassColorCustom">Свой цвет</string>
+    <string name="GlassColorHue">Оттенок</string>
+    <string name="GlassColorSaturation">Насыщенность</string>
+    <string name="GlassColorBrightness">Яркость</string>
+    <string name="GlassSheenSide">Сторона блика</string>
+    <string name="GlassSideLeft">Слева</string>
+    <string name="GlassSideRight">Справа</string>
+    <string name="GlassSideTop">Сверху</string>
+    <string name="GlassSideBottom">Снизу</string>
+    <string name="GlassSheenWidth">Ширина блика</string>
 </resources>

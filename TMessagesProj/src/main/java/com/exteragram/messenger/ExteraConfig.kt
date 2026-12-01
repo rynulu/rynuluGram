@@ -306,6 +306,9 @@ val springSwipeback get() = transitionAnimation != TransitionAnimation.DEFAULT
 // Blur Preferences
 var glassOutlineStyle by EnumPref(GlassOutlineStyle.GLARE)
 var glassMessageMenu by BooleanPref(true)
+var glassOutlineColor by IntegerPref(-1)
+var glassSheenSide by IntegerPref(2)
+var glassSheenWidth by IntegerPref(100)
 var headerBlurStyle by EnumPref(HeaderBlurStyle.PROGRESSIVE)
 
 // Event icon style

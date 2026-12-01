@@ -94,7 +94,11 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         NEW_NAVIGATION_BAR_STYLE,
         NEW_FAB_STYLE,
         NEW_PROFILE_ACTIONS_STYLE,
-        NEW_PLAYER_STYLE;
+        NEW_PLAYER_STYLE,
+        GLASS_PREVIEW,
+        GLASS_OUTLINE_COLOR,
+        GLASS_SHEEN_SIDE,
+        GLASS_SHEEN_WIDTH;
 
         val id: Int = ordinal + 1
     }
@@ -110,6 +114,9 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     private var chatListPreviewCell: ChatListPreviewCell? = null
     private var filterTabsPreviewCell: FilterTabsPreviewCell? = null
     private var fabShapeCell: FabShapeCell? = null
+    private var glassPreviewCell: GlassPreviewCell? = null
+    private var glassColorCell: GlassColorCell? = null
+    private var glassSideCell: GlassSideCell? = null
 
     private var appIconDrawableIcon: AppIcon? = null
     private var appIconDrawableShape = false
@@ -166,6 +173,9 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         avatarCornersPreviewCell = AvatarCornersPreviewCell(context, this, resourceProvider, RemoteUtils.getIntConfigValue(RemoteUtils.PREFERENCES_PREVIEW_STYLE, 0))
         chatListPreviewCell = ChatListPreviewCell(context)
         filterTabsPreviewCell = FilterTabsPreviewCell(context)
+        glassPreviewCell = GlassPreviewCell(context)
+        glassColorCell = GlassColorCell(context) { glassPreviewCell?.invalidate() }
+        glassSideCell = GlassSideCell(context) { glassPreviewCell?.invalidate() }
         fabShapeCell = object : FabShapeCell(context) {
             override fun rebuildFragments() = parentLayout.rebuildFragments(0)
         }
@@ -232,7 +242,11 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.BlurOptions)))
+        items.add(UItem.asCustom(AppearanceItem.GLASS_PREVIEW.id, glassPreviewCell))
         items.add(uButton(AppearanceItem.GLASS_OUTLINE_STYLE, getString(R.string.GlassOutlineStyle), value = glassOutlineStyles[glassOutlineStyle.ordinal], linkAlias = "glassOutlineStyle"))
+        items.add(UItem.asCustom(AppearanceItem.GLASS_OUTLINE_COLOR.id, glassColorCell))
+        items.add(UItem.asCustom(AppearanceItem.GLASS_SHEEN_SIDE.id, glassSideCell))
+        items.add(createGlassSheenWidthItem())
         items.add(uCheck(AppearanceItem.GLASS_MESSAGE_MENU, getString(R.string.GlassMessageMenu), glassMessageMenu, getString(R.string.GlassMessageMenuInfo), linkAlias = "glassMessageMenu"))
         items.addIf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, uButton(AppearanceItem.HEADER_BLUR_STYLE, getString(R.string.HeaderBlurStyle), value = getHeaderBlurStyleName(currentHeaderBlurStyle()), linkAlias = "headerBlurStyle"))
         items.add(UItem.asShadow())
@@ -337,6 +351,18 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
             else -> {}
         }
     }
+
+    private fun createGlassSheenWidthItem(): UItem {
+        val item = UItem.asIntSlideView(1, 0, glassSheenWidth.coerceIn(0, 100), 100, this::formatGlassPercent) { value ->
+            glassSheenWidth = value
+            glassPreviewCell?.invalidate()
+        }
+        item.id = AppearanceItem.GLASS_SHEEN_WIDTH.id
+        item.text = getString(R.string.GlassSheenWidth)
+        return item
+    }
+
+    private fun formatGlassPercent(value: Int): CharSequence = "$value%"
 
     private fun createSectionRadiusSliderItem(): UItem {
         val item = UItem.asIntSlideView(
