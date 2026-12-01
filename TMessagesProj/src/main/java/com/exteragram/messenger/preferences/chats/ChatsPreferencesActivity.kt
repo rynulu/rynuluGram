@@ -140,7 +140,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         PAUSE_ON_MINIMIZE_VOICE,
         PAUSE_ON_MINIMIZE_ROUND,
         SHOW_FORWARDS_COUNT,
-        TEXT_BLUR;
+        TEXT_BLUR,
+        MOTION_BLUR_SCROLL,
+        MOTION_BLUR_TRANSITIONS,
+        MOTION_BLUR_STRENGTH;
 
         val id: Int = ordinal + 1
     }
@@ -154,6 +157,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
     private lateinit var cameraTypeOptions: Array<CharSequence>
     private lateinit var recognitionLanguageOptions: Array<CharSequence>
     private lateinit var textBlurOptions: Array<CharSequence>
+    private lateinit var motionBlurOptions: Array<CharSequence>
 
     private var resetItem: ActionBarMenuItem? = null
     private var stickerSizeCell: SliderPreviewCell? = null
@@ -268,6 +272,11 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             getString(R.string.TextBlurMosaic),
             getString(R.string.TextBlurSoft),
             getString(R.string.TextBlurLines)
+        )
+        motionBlurOptions = arrayOf(
+            getString(R.string.MotionBlurWeak),
+            getString(R.string.MotionBlurMedium),
+            getString(R.string.MotionBlurStrong)
         )
         recognitionLanguageOptions = languageCodes.map {
             RecognitionModelDialogs.getRecognitionLanguageOption(it)
@@ -392,6 +401,9 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asHeader(getString(R.string.MessagesChartTitle)))
         items.add(UItem.asCustom(ChatsItem.MESSAGES_PREVIEW.id, messagesPreviewCell))
         items.add(uButton(ChatsItem.TEXT_BLUR, getString(R.string.TextBlurTitle), value = textBlurOptions[textBlurStyle.ordinal], linkAlias = "textBlur"))
+        items.add(uCheck(ChatsItem.MOTION_BLUR_SCROLL, getString(R.string.MotionBlurScroll), motionBlurScroll, linkAlias = "motionBlurScroll"))
+        items.add(uCheck(ChatsItem.MOTION_BLUR_TRANSITIONS, getString(R.string.MotionBlurTransitions), motionBlurTransitions, getString(R.string.MotionBlurInfo), linkAlias = "motionBlurTransitions"))
+        items.add(uButton(ChatsItem.MOTION_BLUR_STRENGTH, getString(R.string.MotionBlurStrength), value = motionBlurOptions[motionBlurStrength.coerceIn(0, 2)], linkAlias = "motionBlurStrength"))
         items.add(uCheck(ChatsItem.REMOVE_MESSAGE_TAIL, getString(R.string.RemoveMessageTail), removeMessageTail, linkAlias = "removeMessageTail"))
         items.add(uCheck(ChatsItem.REPLACE_EDITED_WITH_ICON, LocaleController.formatString(R.string.ReplaceEditedWithIcon, getString(R.string.EditedMessage)), replaceEditedWithIcon, linkAlias = "replaceEditedWithIcon"))
         items.add(uCheck(ChatsItem.SHOW_ONLINE_STATUS, getString(R.string.ShowOnlineStatus), showOnlineStatus, linkAlias = "showOnlineStatus"))
@@ -509,6 +521,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             ChatsItem.MESSAGE_MENU, ChatsItem.COPY_PHOTO, ChatsItem.SAVE, ChatsItem.REPEAT, ChatsItem.CLEAR, ChatsItem.HISTORY, ChatsItem.REPORT, ChatsItem.GENERATE, ChatsItem.DETAILS -> messageMenu.onClick(item)
             ChatsItem.GROUP_MESSAGE_MENU -> toggleBooleanSettingAndRefresh(item) { groupMessageMenu = it }
             ChatsItem.TEXT_BLUR -> showTextBlurSheet()
+            ChatsItem.MOTION_BLUR_SCROLL -> toggleBooleanSettingAndRefresh(item) { motionBlurScroll = it }
+            ChatsItem.MOTION_BLUR_TRANSITIONS -> toggleBooleanSettingAndRefresh(item) { motionBlurTransitions = it }
+            ChatsItem.MOTION_BLUR_STRENGTH ->
+                showListDialog(item, motionBlurOptions, getString(R.string.MotionBlurStrength), motionBlurStrength.coerceIn(0, 2)) { i ->
+                    motionBlurStrength = i
+                }
             ChatsItem.SPEECH_RECOGNITION_LANGUAGE -> handleSpeechRecognitionLanguageClick(item)
             ChatsItem.POST_PROCESSING_WITH_AI -> toggleBooleanSettingAndRefresh(item) { postprocessingWithAi = it }
             ChatsItem.DELETE_RECOGNITION_MODEL -> handleDeleteRecognitionModelClick()

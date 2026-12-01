@@ -1465,4 +1465,11 @@
     <string name="TextBlurMosaic">Mosaic</string>
     <string name="TextBlurSoft">Soft</string>
     <string name="TextBlurLines">Lines</string>
+    <string name="MotionBlurScroll">Scroll motion blur</string>
+    <string name="MotionBlurTransitions">Blur during transitions</string>
+    <string name="MotionBlurInfo">GPU effects, require Android 12 or newer.</string>
+    <string name="MotionBlurStrength">Blur strength</string>
+    <string name="MotionBlurWeak">Weak</string>
+    <string name="MotionBlurMedium">Medium</string>
+    <string name="MotionBlurStrong">Strong</string>
 </resources>

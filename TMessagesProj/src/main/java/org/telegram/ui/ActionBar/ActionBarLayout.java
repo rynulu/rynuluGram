@@ -65,6 +65,7 @@ import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 
 import com.exteragram.messenger.ExteraConfig;
+import org.telegram.ui.Components.MotionBlurEffects;
 import com.exteragram.messenger.utils.AppUtils;
 import com.exteragram.messenger.utils.system.VibratorUtils;
 import com.exteragram.messenger.utils.ui.predictiveback.PredictiveBackAnimationHelper;
@@ -1139,6 +1140,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             }
             final BaseFragment prevFragment = fragmentsStack.get(fragmentsStack.size() - 2);
             prevFragment.onSlideProgress(false, progress);
+            MotionBlurEffects.setBackdrop(getBackgroundView(), getForegroundView(), 1f - progress);
             final BaseFragment currFragment = fragmentsStack.get(fragmentsStack.size() - 1);
             float ratio = MathUtils.clamp(2f * progress, 0f, 1f);
             if (currFragment.isBeginToShow()) {

@@ -1588,6 +1588,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             @Override
             public void onScrollStateChanged(RecyclerView recyclerView, int newState) {
                 checkStopHeavyOperations(newState);
+                if (newState == SCROLL_STATE_IDLE) {
+                    MotionBlurEffects.clearScroll(RecyclerListView.this);
+                }
                 if (newState != SCROLL_STATE_IDLE && currentChildView != null) {
                     if (selectChildRunnable != null) {
                         AndroidUtilities.cancelRunOnUIThread(selectChildRunnable);
@@ -1618,6 +1621,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
 
             @Override
             public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+                MotionBlurEffects.onScrolled(RecyclerListView.this, dx, dy);
                 if (onScrollListener != null) {
                     onScrollListener.onScrolled(recyclerView, dx, dy);
                 }
@@ -2904,6 +2908,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        MotionBlurEffects.clearScroll(this);
         selectorPosition = NO_POSITION;
         selectorView = null;
         selectorIsSection = false;

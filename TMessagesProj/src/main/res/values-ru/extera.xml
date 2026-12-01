@@ -1419,4 +1419,11 @@
     <string name="TextBlurMosaic">Мозаика</string>
     <string name="TextBlurSoft">Мягкое</string>
     <string name="TextBlurLines">Строки</string>
+    <string name="MotionBlurScroll">Motion blur при прокрутке</string>
+    <string name="MotionBlurTransitions">Размытие при переходах</string>
+    <string name="MotionBlurInfo">Эффекты на GPU, нужен Android 12 или новее.</string>
+    <string name="MotionBlurStrength">Сила размытия</string>
+    <string name="MotionBlurWeak">Слабая</string>
+    <string name="MotionBlurMedium">Средняя</string>
+    <string name="MotionBlurStrong">Сильная</string>
 </resources>
