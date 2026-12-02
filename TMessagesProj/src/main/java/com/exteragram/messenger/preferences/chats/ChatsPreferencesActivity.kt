@@ -41,6 +41,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
+import com.exteragram.messenger.focus.FocusMode
 import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.INavigationLayout.REBUILD_FLAG_REBUILD_LAST
@@ -143,7 +144,14 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         TEXT_BLUR,
         MOTION_BLUR_SCROLL,
         MOTION_BLUR_TRANSITIONS,
-        MOTION_BLUR_STRENGTH;
+        MOTION_BLUR_STRENGTH,
+        TABS_DOUBLE_TAP,
+        TABS_DOUBLE_TAP_ACTION,
+        TABS_LONG_TAP,
+        FOCUS_ENABLED,
+        FOCUS_SCHEDULE,
+        FOCUS_SCHEDULE_START,
+        FOCUS_SCHEDULE_END;
 
         val id: Int = ordinal + 1
     }
@@ -156,6 +164,7 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
     private lateinit var doubleTapSeekDurationOptions: Array<CharSequence>
     private lateinit var cameraTypeOptions: Array<CharSequence>
     private lateinit var recognitionLanguageOptions: Array<CharSequence>
+    private lateinit var tabsActionOptions: Array<CharSequence>
     private lateinit var textBlurOptions: Array<CharSequence>
     private lateinit var motionBlurOptions: Array<CharSequence>
 
@@ -277,6 +286,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             getString(R.string.MotionBlurWeak),
             getString(R.string.MotionBlurMedium),
             getString(R.string.MotionBlurStrong)
+        )
+        tabsActionOptions = arrayOf(
+            getString(R.string.TabsDoubleTapUnread),
+            getString(R.string.TabsDoubleTapTop)
         )
         recognitionLanguageOptions = languageCodes.map {
             RecognitionModelDialogs.getRecognitionLanguageOption(it)
@@ -404,6 +417,13 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.MOTION_BLUR_SCROLL, getString(R.string.MotionBlurScroll), motionBlurScroll, linkAlias = "motionBlurScroll"))
         items.add(uCheck(ChatsItem.MOTION_BLUR_TRANSITIONS, getString(R.string.MotionBlurTransitions), motionBlurTransitions, getString(R.string.MotionBlurInfo), linkAlias = "motionBlurTransitions"))
         items.add(uButton(ChatsItem.MOTION_BLUR_STRENGTH, getString(R.string.MotionBlurStrength), value = motionBlurOptions[motionBlurStrength.coerceIn(0, 2)], linkAlias = "motionBlurStrength"))
+        items.add(uCheck(ChatsItem.TABS_DOUBLE_TAP, getString(R.string.TabsDoubleTapChats), tabsDoubleTapChats, linkAlias = "tabsDoubleTapChats"))
+        items.add(uButton(ChatsItem.TABS_DOUBLE_TAP_ACTION, getString(R.string.TabsDoubleTapAction), value = tabsActionOptions[tabsDoubleTapAction.coerceIn(0, 1)], linkAlias = "tabsDoubleTapAction"))
+        items.add(uCheck(ChatsItem.TABS_LONG_TAP, getString(R.string.TabsLongTapSettings), tabsLongTapSettings, getString(R.string.TabsLongTapInfo), linkAlias = "tabsLongTapSettings"))
+        items.add(uCheck(ChatsItem.FOCUS_ENABLED, getString(R.string.FocusModeTitle), focusModeEnabled, getString(R.string.FocusModeInfo), linkAlias = "focusMode"))
+        items.add(uCheck(ChatsItem.FOCUS_SCHEDULE, getString(R.string.FocusSchedule), focusScheduleEnabled, linkAlias = "focusSchedule"))
+        items.add(uButton(ChatsItem.FOCUS_SCHEDULE_START, getString(R.string.FocusScheduleStart), value = formatFocusTime(focusScheduleStart), linkAlias = "focusScheduleStart"))
+        items.add(uButton(ChatsItem.FOCUS_SCHEDULE_END, getString(R.string.FocusScheduleEnd), value = formatFocusTime(focusScheduleEnd), linkAlias = "focusScheduleEnd"))
         items.add(uCheck(ChatsItem.REMOVE_MESSAGE_TAIL, getString(R.string.RemoveMessageTail), removeMessageTail, linkAlias = "removeMessageTail"))
         items.add(uCheck(ChatsItem.REPLACE_EDITED_WITH_ICON, LocaleController.formatString(R.string.ReplaceEditedWithIcon, getString(R.string.EditedMessage)), replaceEditedWithIcon, linkAlias = "replaceEditedWithIcon"))
         items.add(uCheck(ChatsItem.SHOW_ONLINE_STATUS, getString(R.string.ShowOnlineStatus), showOnlineStatus, linkAlias = "showOnlineStatus"))
@@ -527,6 +547,22 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
                 showListDialog(item, motionBlurOptions, getString(R.string.MotionBlurStrength), motionBlurStrength.coerceIn(0, 2)) { i ->
                     motionBlurStrength = i
                 }
+            ChatsItem.TABS_DOUBLE_TAP -> toggleBooleanSettingAndRefresh(item) { tabsDoubleTapChats = it }
+            ChatsItem.TABS_DOUBLE_TAP_ACTION ->
+                showListDialog(item, tabsActionOptions, getString(R.string.TabsDoubleTapAction), tabsDoubleTapAction.coerceIn(0, 1)) { i ->
+                    tabsDoubleTapAction = i
+                }
+            ChatsItem.TABS_LONG_TAP -> toggleBooleanSettingAndRefresh(item) { tabsLongTapSettings = it }
+            ChatsItem.FOCUS_ENABLED -> toggleBooleanSettingAndRefresh(item) {
+                focusModeEnabled = it
+                FocusMode.notifyChanged()
+            }
+            ChatsItem.FOCUS_SCHEDULE -> toggleBooleanSettingAndRefresh(item) {
+                focusScheduleEnabled = it
+                FocusMode.notifyChanged()
+            }
+            ChatsItem.FOCUS_SCHEDULE_START -> pickFocusTime(true)
+            ChatsItem.FOCUS_SCHEDULE_END -> pickFocusTime(false)
             ChatsItem.SPEECH_RECOGNITION_LANGUAGE -> handleSpeechRecognitionLanguageClick(item)
             ChatsItem.POST_PROCESSING_WITH_AI -> toggleBooleanSettingAndRefresh(item) { postprocessingWithAi = it }
             ChatsItem.DELETE_RECOGNITION_MODEL -> handleDeleteRecognitionModelClick()
@@ -556,6 +592,18 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             if (textBlurStyle != before) parentLayout.rebuildFragments(0)
             listView.adapter.update(true)
         })
+    }
+
+    private fun formatFocusTime(total: Int): CharSequence = String.format("%02d:%02d", total / 60, total % 60)
+
+    private fun pickFocusTime(start: Boolean) {
+        val current = if (start) focusScheduleStart else focusScheduleEnd
+        android.app.TimePickerDialog(context, { _, hour, minute ->
+            val value = hour * 60 + minute
+            if (start) focusScheduleStart = value else focusScheduleEnd = value
+            FocusMode.notifyChanged()
+            listView.adapter.update(true)
+        }, current / 60, current % 60, true).show()
     }
 
     private fun updateReplySettings() {

@@ -116,6 +116,7 @@ import com.exteragram.messenger.utils.text.LocaleUtils;
 import com.exteragram.messenger.translator.TranslatorUtils;
 import com.exteragram.messenger.utils.system.VibratorUtils;
 
+import com.exteragram.messenger.focus.FocusMode;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
@@ -10198,6 +10199,48 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
+    /** Tab bar gesture: scroll to the first chat with unread messages (muted ones only if there is nothing else). */
+    public void scrollToFirstUnread(boolean animated) {
+        if (viewPages == null || viewPages[0] == null || viewPages[0].dialogsAdapter == null || viewPages[0].layoutManager == null) {
+            return;
+        }
+        if (rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment()) {
+            return;
+        }
+        final DialogsAdapter adapter = viewPages[0].dialogsAdapter;
+        final int count = adapter.getItemCount();
+        int target = -1;
+        int mutedTarget = -1;
+        for (int i = 0; i < count; i++) {
+            final Object item = adapter.getItem(i);
+            if (!(item instanceof TLRPC.Dialog)) {
+                continue;
+            }
+            final TLRPC.Dialog d = (TLRPC.Dialog) item;
+            if (d.unread_count > 0 || d.unread_mark) {
+                if (!getMessagesController().isDialogMuted(d.id, 0)) {
+                    target = i;
+                    break;
+                } else if (mutedTarget < 0) {
+                    mutedTarget = i;
+                }
+            }
+        }
+        if (target < 0) {
+            target = mutedTarget;
+        }
+        if (target < 0) {
+            scrollToTop(animated, true);
+            return;
+        }
+        final int first = viewPages[0].layoutManager.findFirstVisibleItemPosition();
+        viewPages[0].scrollHelper.setScrollDirection(target < first
+                ? RecyclerAnimationScrollHelper.SCROLL_DIRECTION_UP
+                : RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN);
+        viewPages[0].scrollHelper.scrollToPosition(target, 0, false, animated);
+        resetScroll();
+    }
+
     public void scrollToTop(boolean animated, boolean expandStories) {
         if (rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment()) {
             return;
@@ -11475,6 +11518,20 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     @NonNull
     public ArrayList<TLRPC.Dialog> getDialogsArray(int currentAccount, int dialogsType, int folderId, boolean frozen) {
+        if (frozen && frozenDialogsList != null) {
+            return frozenDialogsList;
+        }
+        final ArrayList<TLRPC.Dialog> dialogs = getDialogsArrayInternal(currentAccount, dialogsType, folderId, frozen);
+        // Focus mode: only pinned, Saved Messages and the chosen chats stay in the main list
+        if (!onlySelect && initialDialogsType == DIALOGS_TYPE_DEFAULT && folderId == 0 && communityId == 0
+                && (dialogsType == DIALOGS_TYPE_DEFAULT || dialogsType == 7 || dialogsType == 8) && FocusMode.isActive()) {
+            return FocusMode.filter(currentAccount, dialogs);
+        }
+        return dialogs;
+    }
+
+    @NonNull
+    private ArrayList<TLRPC.Dialog> getDialogsArrayInternal(int currentAccount, int dialogsType, int folderId, boolean frozen) {
         if (frozen && frozenDialogsList != null) {
             return frozenDialogsList;
         }

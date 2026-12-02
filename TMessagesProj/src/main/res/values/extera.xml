@@ -1491,4 +1491,23 @@
     <string name="GlassSideTop">Top</string>
     <string name="GlassSideBottom">Bottom</string>
     <string name="GlassSheenWidth">Sheen width</string>
+    <string name="TabsGesturesHeader">Tab bar gestures</string>
+    <string name="TabsDoubleTapChats">Double tap on Chats</string>
+    <string name="TabsDoubleTapAction">Double tap action</string>
+    <string name="TabsDoubleTapUnread">To the first unread chat</string>
+    <string name="TabsDoubleTapTop">To the very top</string>
+    <string name="TabsLongTapSettings">Long tap on Settings</string>
+    <string name="TabsLongTapInfo">Quick actions: Focus mode and energy saving.</string>
+    <string name="FocusModeTitle">Focus mode</string>
+    <string name="FocusModeInfo">Hides all chats except pinned, Saved Messages and chosen ones, and silences them.</string>
+    <string name="FocusSchedule">Focus schedule</string>
+    <string name="FocusScheduleStart">Turn on at</string>
+    <string name="FocusScheduleEnd">Turn off at</string>
+    <string name="FocusEnter">Turn on Focus</string>
+    <string name="FocusExit">Turn off Focus</string>
+    <string name="FocusOn">Focus is on: only pinned chats are shown</string>
+    <string name="FocusOff">Focus is off, nothing was missed</string>
+    <string name="FocusSummary">While in Focus: %1$d new messages in %2$d chats</string>
+    <string name="FocusSummaryMore">and %1$d more</string>
+    <string name="EnergySavingQuick">Energy saving</string>
 </resources>

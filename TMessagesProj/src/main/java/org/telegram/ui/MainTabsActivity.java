@@ -33,6 +33,7 @@ import androidx.core.math.MathUtils;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.focus.FocusMode;
 import com.exteragram.messenger.config.BottomNavigationBar;
 import com.exteragram.messenger.feed.FeedController;
 import com.exteragram.messenger.feed.ui.FeedActivity;
@@ -392,6 +393,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         super.createView(context);
         tabletLayout = false;
 
+        FocusMode.startTicker();
         tabsView = new MainTabsLayout(context, resourceProvider);
         tabsView.setClipChildren(false);
         MainTabsUiHelper.applyTabsLayoutStyle(tabsView);
@@ -485,6 +487,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
 
                 if (index == INDEX_FEED && isFeedTabEnabled() && AndroidUtilities.isTablet()) {
                     FeedActivity.presentFeed(this);
+                    return;
+                }
+
+                if (index == INDEX_CHATS && handleChatsDoubleTap()) {
                     return;
                 }
 
@@ -708,6 +714,39 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         return icon;
     }
 
+    private long lastChatsTapTime;
+
+    /** Double tap on "Chats": scroll to the first unread chat or to the top (see the tab bar gestures settings). */
+    private boolean handleChatsDoubleTap() {
+        final long now = android.os.SystemClock.uptimeMillis();
+        final boolean isDouble = now - lastChatsTapTime < 320;
+        lastChatsTapTime = now;
+        if (!isDouble || !ExteraConfig.getTabsDoubleTapChats()) {
+            return false;
+        }
+        lastChatsTapTime = 0;
+        final DialogsActivity dialogs = getDialogsActivity();
+        if (dialogs == null || viewPager.getCurrentPosition() != indexToPosition(INDEX_CHATS)) {
+            return false;
+        }
+        if (ExteraConfig.getTabsDoubleTapAction() == 1) {
+            dialogs.scrollToTop(true, true);
+        } else {
+            dialogs.scrollToFirstUnread(true);
+        }
+        return true;
+    }
+
+    private void toggleFocusMode() {
+        if (FocusMode.isActive()) {
+            final String summary = FocusMode.exit(currentAccount);
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, summary != null ? summary : getString(R.string.FocusOff)).show();
+        } else {
+            FocusMode.enter(currentAccount);
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.FocusOn)).show();
+        }
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     private void openSettingsTabOptions(View v) {
         ItemOptions io = ItemOptions.makeOptions(this, v, true);
@@ -766,6 +805,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
                         presentFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_NIGHT));
                     });
                 });
+        if (ExteraConfig.getTabsLongTapSettings()) {
+            if (FocusMode.isFeatureEnabled()) {
+                final boolean focusOn = FocusMode.isActive();
+                io.add(focusOn ? R.drawable.msg_unmute : R.drawable.msg_mute,
+                        getString(focusOn ? R.string.FocusExit : R.string.FocusEnter),
+                        () -> toggleFocusMode());
+            }
+            io.add(R.drawable.msg_settings, getString(R.string.EnergySavingQuick),
+                    () -> presentFragment(new LiteModeSettingsActivity()));
+        }
         io.addGap();
 
         MainMenuHelper.addConfiguredItemOptions(io, mainMenuContext, id ->

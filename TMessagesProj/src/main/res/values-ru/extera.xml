@@ -1445,4 +1445,23 @@
     <string name="GlassSideTop">Сверху</string>
     <string name="GlassSideBottom">Снизу</string>
     <string name="GlassSheenWidth">Ширина блика</string>
+    <string name="TabsGesturesHeader">Жесты на нижней панели</string>
+    <string name="TabsDoubleTapChats">Двойной тап по «Чаты»</string>
+    <string name="TabsDoubleTapAction">Действие двойного тапа</string>
+    <string name="TabsDoubleTapUnread">К первому непрочитанному чату</string>
+    <string name="TabsDoubleTapTop">В самый верх</string>
+    <string name="TabsLongTapSettings">Долгий тап по «Настройки»</string>
+    <string name="TabsLongTapInfo">Быстрые действия: режим «Фокус» и экономия.</string>
+    <string name="FocusModeTitle">Режим «Фокус»</string>
+    <string name="FocusModeInfo">Скрывает все чаты, кроме закреплённых, «Избранного» и выбранных, и отключает их уведомления.</string>
+    <string name="FocusSchedule">Расписание «Фокуса»</string>
+    <string name="FocusScheduleStart">Включать в</string>
+    <string name="FocusScheduleEnd">Выключать в</string>
+    <string name="FocusEnter">Включить «Фокус»</string>
+    <string name="FocusExit">Выключить «Фокус»</string>
+    <string name="FocusOn">«Фокус» включён: видны только закреплённые чаты</string>
+    <string name="FocusOff">«Фокус» выключен, ничего не пропущено</string>
+    <string name="FocusSummary">Пока вы были в «Фокусе»: %1$d новых сообщений в %2$d чатах</string>
+    <string name="FocusSummaryMore">и ещё %1$d</string>
+    <string name="EnergySavingQuick">Режим экономии</string>
 </resources>
