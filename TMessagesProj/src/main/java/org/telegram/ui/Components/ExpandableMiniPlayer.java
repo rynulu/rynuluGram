@@ -187,7 +187,7 @@ public class ExpandableMiniPlayer extends FrameLayout {
             public void onStartTrackingTouch(SeekBar s) { dragging = true; }
             public void onStopTrackingTouch(SeekBar s) {
                 dragging = false;
-                try { MediaController.getInstance().seekToProgress(s.getProgress() / 1000f); } catch (Throwable ignored) {}
+                try { MediaController.getInstance().seekToProgress(lastMsg, s.getProgress() / 1000f); } catch (Throwable ignored) {}
             }
         });
     }
@@ -223,10 +223,10 @@ public class ExpandableMiniPlayer extends FrameLayout {
         }
         lastMsg = m;
         setVisibility(VISIBLE);
-        title.setText(m.musicTitle != null ? m.musicTitle : "Audio");
-        author.setText(m.musicAuthor != null ? m.musicAuthor : "");
-        int dur = m.getDuration();
-        float p = MediaController.getInstance().getProgress();
+        title.setText(audioTitle(m));
+        author.setText(audioAuthor(m));
+        int dur = (int) m.getDuration();
+        float p = progressOf(m);
         if (!dragging) seek.setProgress((int) (p * 1000));
         cur.setText(fmt((int) (p * dur)));
         total.setText(fmt(dur));
@@ -290,5 +290,54 @@ public class ExpandableMiniPlayer extends FrameLayout {
     private String fmt(int s) {
         if (s < 0) s = 0;
         return (s / 60) + ":" + String.format("%02d", s % 60);
+    }
+
+    private String reflectString(Object o, String name) {
+        try {
+            Object r = o.getClass().getMethod(name).invoke(o);
+            if (r instanceof String) return (String) r;
+        } catch (Throwable ignored) {}
+        return null;
+    }
+
+    private String audioTitle(MessageObject m) {
+        String t = reflectString(m, "getMusicTitle");
+        if (t != null && t.length() > 0) return t;
+        try {
+            org.telegram.tgnet.TLRPC.Document d = m.getDocument();
+            if (d != null && d.attributes != null) {
+                for (org.telegram.tgnet.TLRPC.DocumentAttribute a : d.attributes) {
+                    if (a instanceof org.telegram.tgnet.TLRPC.TL_documentAttributeAudio) {
+                        String s = ((org.telegram.tgnet.TLRPC.TL_documentAttributeAudio) a).title;
+                        if (s != null && s.length() > 0) return s;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return "Audio";
+    }
+
+    private String audioAuthor(MessageObject m) {
+        String t = reflectString(m, "getMusicAuthor");
+        if (t != null) return t;
+        try {
+            org.telegram.tgnet.TLRPC.Document d = m.getDocument();
+            if (d != null && d.attributes != null) {
+                for (org.telegram.tgnet.TLRPC.DocumentAttribute a : d.attributes) {
+                    if (a instanceof org.telegram.tgnet.TLRPC.TL_documentAttributeAudio) {
+                        String s = ((org.telegram.tgnet.TLRPC.TL_documentAttributeAudio) a).performer;
+                        if (s != null) return s;
+                    }
+                }
+            }
+        } catch (Throwable ignored) {}
+        return "";
+    }
+
+    private float progressOf(MessageObject m) {
+        Object mc = MediaController.getInstance();
+        try { return (Float) mc.getClass().getMethod("getProgress", MessageObject.class).invoke(mc, m); } catch (Throwable ignored) {}
+        try { return (Float) mc.getClass().getMethod("getProgress").invoke(mc); } catch (Throwable ignored) {}
+        return 0f;
     }
 }
