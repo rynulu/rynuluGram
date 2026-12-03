@@ -17,405 +17,54 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Create feature files
+      - name: Integrate into ChatActivity
         run: |
-          mkdir -p TMessagesProj/src/main/res/drawable
-          mkdir -p TMessagesProj/src/main/res/layout
-          mkdir -p TMessagesProj/src/main/java/org/telegram/ui/Components
-
-          cat > TMessagesProj/src/main/res/drawable/expplayer_bg.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#1A1A1A" />
-              <corners android:radius="20dp" />
-          </shape>
+          python3 - <<'EOF'
+          import sys
+          p = "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+          src = open(p, encoding="utf-8").read()
+          if "extera expandable player" in src:
+              print("already integrated"); sys.exit(0)
+          anchor = "return fragmentView;"
+          i = src.rfind(anchor)
+          if i < 0:
+              print("ANCHOR NOT FOUND"); sys.exit(1)
+          snippet = """
+          // >>> extera expandable player >>>
+          try {
+              final org.telegram.ui.Components.ExpandableMiniPlayer extPlayer = new org.telegram.ui.Components.ExpandableMiniPlayer(getParentActivity());
+              android.widget.FrameLayout.LayoutParams extLp = new android.widget.FrameLayout.LayoutParams(-1, -2);
+              extLp.gravity = android.view.Gravity.TOP;
+              extLp.topMargin = org.telegram.messenger.AndroidUtilities.dp(100);
+              extLp.leftMargin = extLp.rightMargin = org.telegram.messenger.AndroidUtilities.dp(8);
+              fragmentView.addView(extPlayer, extLp);
+              final Runnable[] extTick = new Runnable[1];
+              extTick[0] = () -> {
+                  if (!extPlayer.isAttachedToWindow()) return;
+                  extPlayer.update(org.telegram.messenger.MediaController.getInstance().getPlayingMessageObject());
+                  fragmentView.postDelayed(extTick[0], 500);
+              };
+              extPlayer.post(extTick[0]);
+          } catch (Throwable extE) { org.telegram.messenger.FileLog.e(extE); }
+          // <<< extera expandable player <<<
+          """
+          src = src[:i] + snippet + src[i:]
+          open(p, "w", encoding="utf-8").write(src)
+          print("integrated ok")
           EOF
 
-          cat > TMessagesProj/src/main/res/drawable/expplayer_thumb_bg.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#7C4DFF" />
-              <corners android:radius="8dp" />
-          </shape>
-          EOF
+      - name: Build
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_HASH: ${{ secrets.APP_HASH }}
+        run: |
+          chmod +x gradlew
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> gradle.properties
+          EXTRA=""
+          if [ -n "$APP_ID" ]; then EXTRA="-PTELEGRAM_APP_ID=$APP_ID -PTELEGRAM_APP_HASH=$APP_HASH"; fi
+          ./gradlew :TMessagesProj:assembleDebug --no-daemon --stacktrace $EXTRA
 
-          cat > TMessagesProj/src/main/res/drawable/expplayer_handle_bg.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#66FFFFFF" />
-              <corners android:radius="2dp" />
-          </shape>
-          EOF
-
-          cat > TMessagesProj/src/main/res/drawable/expplayer_circle_bg.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-              <solid android:color="#808080" />
-          </shape>
-          EOF
-
-          cat > TMessagesProj/src/main/res/drawable/expplayer_ic_close.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF" android:pathData="M19,6.41L17.59,5 12,10.59 6.41,5 5,6.41 10.59,12 5,17.59 6.41,19 12,13.41 17.59,19 19,17.59 13.41,12z"/>
-          </vector>
-          EOF
-
-          cat > TMessagesProj/src/main/res/drawable/expplayer_ic_repeat.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF" android:pathData="M7,7h10v3l4,-4 -4,-4v3H5v6h2V7zm10,10H7v-3l-4,4 4,4v-3h12v-6h-2v4z"/>
-          </vector>
-          EOF
-
-          cat > TMessagesProj/src/main/res/drawable/expplayer_ic_prev.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF" android:pathData="M6,6h2v12H6zm3.5,6l8.5,6V6z"/>
-          </vector>
-          EOF
-
-          cat > TMessagesProj/src/main/res/drawable/expplayer_ic_play.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF" android:pathData="M8,5v14l11,-7z"/>
-          </vector>
-          EOF
-
-          cat > TMessagesProj/src/main/res/drawable/expplayer_ic_pause.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF" android:pathData="M6,19h4V5H6v14zm8,-14v14h4V5h-4z"/>
-          </vector>
-          EOF
-
-          cat > TMessagesProj/src/main/res/drawable/expplayer_ic_next.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF" android:pathData="M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z"/>
-          </vector>
-          EOF
-
-          cat > TMessagesProj/src/main/res/drawable/expplayer_ic_menu.xml <<'EOF'
-          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-              <path android:fillColor="#FFFFFF" android:pathData="M12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zm0,2c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zm0,6c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z"/>
-          </vector>
-          EOF
-
-          cat > TMessagesProj/src/main/res/layout/expplayer_layout.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:orientation="vertical"
-              android:background="@drawable/expplayer_bg"
-              android:paddingStart="12dp"
-              android:paddingEnd="12dp"
-              android:paddingTop="10dp"
-              android:paddingBottom="6dp">
-
-              <LinearLayout
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:orientation="horizontal"
-                  android:gravity="center_vertical">
-
-                  <ImageView
-                      android:id="@+id/expplayer_thumb"
-                      android:layout_width="40dp"
-                      android:layout_height="40dp"
-                      android:background="@drawable/expplayer_thumb_bg" />
-
-                  <LinearLayout
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:orientation="vertical"
-                      android:layout_marginStart="12dp">
-
-                      <TextView
-                          android:id="@+id/expplayer_title"
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:textColor="#FFFFFF"
-                          android:textSize="15sp"
-                          android:textStyle="bold"
-                          android:maxLines="1"
-                          android:ellipsize="end" />
-
-                      <TextView
-                          android:id="@+id/expplayer_author"
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:textColor="#888888"
-                          android:textSize="13sp"
-                          android:maxLines="1"
-                          android:ellipsize="end" />
-                  </LinearLayout>
-
-                  <ImageView
-                      android:id="@+id/expplayer_close"
-                      android:layout_width="28dp"
-                      android:layout_height="28dp"
-                      android:padding="4dp"
-                      android:src="@drawable/expplayer_ic_close" />
-              </LinearLayout>
-
-              <LinearLayout
-                  android:id="@+id/expplayer_expanded"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:orientation="vertical"
-                  android:visibility="gone"
-                  android:layout_marginTop="10dp">
-
-                  <SeekBar
-                      android:id="@+id/expplayer_seek"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:max="1000"
-                      android:progressTint="#AAAAAA"
-                      android:thumbTint="#FFFFFF" />
-
-                  <LinearLayout
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:orientation="horizontal">
-
-                      <TextView
-                          android:id="@+id/expplayer_cur"
-                          android:layout_width="0dp"
-                          android:layout_height="wrap_content"
-                          android:layout_weight="1"
-                          android:textColor="#FFFFFF"
-                          android:textSize="12sp"
-                          android:text="0:00" />
-
-                      <TextView
-                          android:id="@+id/expplayer_total"
-                          android:layout_width="wrap_content"
-                          android:layout_height="wrap_content"
-                          android:textColor="#FFFFFF"
-                          android:textSize="12sp"
-                          android:text="0:00" />
-                  </LinearLayout>
-
-                  <LinearLayout
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:orientation="horizontal"
-                      android:gravity="center_vertical"
-                      android:layout_marginTop="8dp">
-
-                      <ImageView
-                          android:id="@+id/expplayer_repeat"
-                          android:layout_width="44dp"
-                          android:layout_height="44dp"
-                          android:padding="10dp"
-                          android:src="@drawable/expplayer_ic_repeat" />
-
-                      <View
-                          android:layout_width="0dp"
-                          android:layout_height="1dp"
-                          android:layout_weight="1" />
-
-                      <ImageView
-                          android:id="@+id/expplayer_prev"
-                          android:layout_width="52dp"
-                          android:layout_height="52dp"
-                          android:padding="12dp"
-                          android:background="@drawable/expplayer_circle_bg"
-                          android:src="@drawable/expplayer_ic_prev" />
-
-                      <ImageView
-                          android:id="@+id/expplayer_play"
-                          android:layout_width="60dp"
-                          android:layout_height="60dp"
-                          android:padding="14dp"
-                          android:layout_marginStart="14dp"
-                          android:layout_marginEnd="14dp"
-                          android:background="@drawable/expplayer_circle_bg"
-                          android:src="@drawable/expplayer_ic_play" />
-
-                      <ImageView
-                          android:id="@+id/expplayer_next"
-                          android:layout_width="52dp"
-                          android:layout_height="52dp"
-                          android:padding="12dp"
-                          android:background="@drawable/expplayer_circle_bg"
-                          android:src="@drawable/expplayer_ic_next" />
-
-                      <View
-                          android:layout_width="0dp"
-                          android:layout_height="1dp"
-                          android:layout_weight="1" />
-
-                      <ImageView
-                          android:id="@+id/expplayer_menu"
-                          android:layout_width="44dp"
-                          android:layout_height="44dp"
-                          android:padding="10dp"
-                          android:src="@drawable/expplayer_ic_menu" />
-                  </LinearLayout>
-              </LinearLayout>
-
-              <View
-                  android:id="@+id/expplayer_handle"
-                  android:layout_width="36dp"
-                  android:layout_height="4dp"
-                  android:layout_gravity="center_horizontal"
-                  android:layout_marginTop="6dp"
-                  android:background="@drawable/expplayer_handle_bg" />
-          </LinearLayout>
-          EOF
-
-          cat > TMessagesProj/src/main/java/org/telegram/ui/Components/ExpandableMiniPlayer.java <<'EOF'
-          package org.telegram.ui.Components;
-
-          import android.animation.ValueAnimator;
-          import android.content.Context;
-          import android.view.MotionEvent;
-          import android.view.View;
-          import android.widget.FrameLayout;
-          import android.widget.ImageView;
-          import android.widget.LinearLayout;
-          import android.widget.SeekBar;
-          import android.widget.TextView;
-          import android.widget.Toast;
-
-          import org.telegram.messenger.AndroidUtilities;
-          import org.telegram.messenger.MediaController;
-          import org.telegram.messenger.MessageObject;
-          import org.telegram.messenger.MessagesController;
-          import org.telegram.messenger.R;
-
-          public class ExpandableMiniPlayer extends FrameLayout {
-
-              private LinearLayout expanded;
-              private View handle;
-              private SeekBar seek;
-              private TextView cur, total, title, author;
-              private ImageView play, close, repeat, prev, next, menu;
-
-              private boolean isExpanded, dragging;
-              private long dismissedId;
-              private MessageObject lastMsg;
-              private int minH, maxH;
-              private float downY, downH;
-              private ValueAnimator anim;
-
-              public ExpandableMiniPlayer(Context context) {
-                  super(context);
-                  if (!MessagesController.getGlobalMainSettings().getBoolean("exteraExpandablePlayer", true)) {
-                      setVisibility(GONE);
-                      return;
-                  }
-                  inflate(context, R.layout.expplayer_layout, this);
-                  expanded = findViewById(R.id.expplayer_expanded);
-                  handle = findViewById(R.id.expplayer_handle);
-                  seek = findViewById(R.id.expplayer_seek);
-                  cur = findViewById(R.id.expplayer_cur);
-                  total = findViewById(R.id.expplayer_total);
-                  title = findViewById(R.id.expplayer_title);
-                  author = findViewById(R.id.expplayer_author);
-                  play = findViewById(R.id.expplayer_play);
-                  close = findViewById(R.id.expplayer_close);
-                  repeat = findViewById(R.id.expplayer_repeat);
-                  prev = findViewById(R.id.expplayer_prev);
-                  next = findViewById(R.id.expplayer_next);
-                  menu = findViewById(R.id.expplayer_menu);
-
-                  minH = AndroidUtilities.dp(64);
-                  maxH = AndroidUtilities.dp(215);
-                  setElevation(AndroidUtilities.dp(8));
-
-                  handle.setOnTouchListener((v, e) -> {
-                      switch (e.getActionMasked()) {
-                          case MotionEvent.ACTION_DOWN:
-                              if (anim != null) anim.cancel();
-                              downY = e.getRawY();
-                              downH = getHeight();
-                              return true;
-                          case MotionEvent.ACTION_MOVE:
-                              int h = (int) Math.max(minH, Math.min(maxH, downH + e.getRawY() - downY));
-                              getLayoutParams().height = h;
-                              requestLayout();
-                              if (h > minH + AndroidUtilities.dp(8)) expanded.setVisibility(VISIBLE);
-                              return true;
-                          case MotionEvent.ACTION_UP:
-                          case MotionEvent.ACTION_CANCEL:
-                              float dy = e.getRawY() - downY;
-                              if (Math.abs(dy) < AndroidUtilities.dp(6)) {
-                                  setExpanded(!isExpanded);
-                              } else {
-                                  setExpanded(getHeight() > (minH + maxH) / 2);
-                              }
-                              return true;
-                      }
-                      return false;
-                  });
-
-                  play.setOnClickListener(v -> {
-                      if (lastMsg == null) return;
-                      if (MediaController.getInstance().isPlayingMessage(lastMsg)) {
-                          MediaController.getInstance().pauseMessage(lastMsg);
-                      } else {
-                          MediaController.getInstance().resumeMessage(lastMsg);
-                      }
-                  });
-                  close.setOnClickListener(v -> {
-                      if (lastMsg != null) {
-                          dismissedId = lastMsg.getId();
-                          MediaController.getInstance().pauseMessage(lastMsg);
-                      }
-                      setVisibility(GONE);
-                  });
-                  next.setOnClickListener(v -> invoke("playNextMessage"));
-                  prev.setOnClickListener(v -> invoke("playPreviousMessage"));
-                  repeat.setOnClickListener(v -> invoke("toggleRepeat"));
-                  menu.setOnClickListener(v -> Toast.makeText(getContext(), "Скоро", Toast.LENGTH_SHORT).show());
-
-                  seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                      public void onProgressChanged(SeekBar s, int p, boolean user) {}
-                      public void onStartTrackingTouch(SeekBar s) { dragging = true; }
-                      public void onStopTrackingTouch(SeekBar s) {
-                          dragging = false;
-                          MediaController.getInstance().seekToProgress(s.getProgress() / 1000f);
-                      }
-                  });
-              }
-
-              private void invoke(String name) {
-                  try {
-                      MediaController.getInstance().getClass().getMethod(name).invoke(MediaController.getInstance());
-                  } catch (Throwable t) {
-                      Toast.makeText(getContext(), "Не поддерживается", Toast.LENGTH_SHORT).show();
-                  }
-              }
-
-              public void setExpanded(boolean exp) {
-                  isExpanded = exp;
-                  if (exp) expanded.setVisibility(VISIBLE);
-                  if (anim != null) anim.cancel();
-                  anim = ValueAnimator.ofInt(getHeight(), exp ? maxH : minH);
-                  anim.setDuration(220);
-                  anim.addUpdateListener(a -> {
-                      getLayoutParams().height = (int) a.getAnimatedValue();
-                      requestLayout();
-                  });
-                  anim.addListener(new android.animation.AnimatorListenerAdapter() {
-                      public void onAnimationEnd(android.animation.Animator a) {
-                          if (!isExpanded) expanded.setVisibility(GONE);
-                      }
-                  });
-                  anim.start();
-              }
-
-              public void update(MessageObject m) {
-                  if (seek == null) return;
-                  if (m == null || m.getId() == dismissedId) {
-                      setVisibility(GONE);
-                      return;
-                  }
-                  lastMsg = m;
-                  setVisibility(VISIBLE);
-                  title.setText(m.musicTitle != null ? m.musicTitle : "Audio");
-                  author.setText(m.musicAuthor != null ? m.musicAuthor : "");
-                  int dur = m.getDuration();
-                  float p = MediaControl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extera-expandable-player-apk
+          path: TMessagesProj/build/outputs/apk/**/*.apk
