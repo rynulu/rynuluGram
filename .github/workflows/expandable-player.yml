@@ -53,18 +53,76 @@ jobs:
           print("integrated ok")
           EOF
 
+          - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install SDK and NDK
+        run: |
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
+
+      - name: Fix google-services.json package
+        run: |
+          sed -i -E 's/("package_name"[[:space:]]*:[[:space:]]*")[^"]+"/\1com.rynulugram.messenger"/' TMessagesProj/google-services.json
+
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
+      - name: Replace app icon
+        run: |
+          IM=$(command -v magick || command -v convert)
+          D=TMessagesProj/src/main/res-appicons
+          gen() {
+            dir=$1; leg=$2; adp=$3
+            mkdir -p $D/$dir
+            rm -f $D/$dir/ic_launcher_beta.webp $D/$dir/ic_launcher_beta_background.webp $D/$dir/ic_launcher_beta_foreground.webp
+            $IM icon.png -resize ${leg}x${leg} -background black -gravity center -extent ${leg}x${leg} -alpha remove -alpha off $D/$dir/ic_launcher_beta.png
+            $IM -size ${adp}x${adp} xc:black $D/$dir/ic_launcher_beta_background.png
+            inner=$((adp*60/100))
+            $IM icon.png -resize ${inner}x${inner} -background none -gravity center -extent ${adp}x${adp} $D/$dir/ic_launcher_beta_foreground.png
+          }
+          gen mipmap-mdpi 48 108
+          gen mipmap-hdpi 72 162
+          gen mipmap-xhdpi 96 216
+          gen mipmap-xxhdpi 144 324
+          gen mipmap-xxxhdpi 192 432
+
+      - name: Create keystore and API_KEYS
+        run: |
+          KS_PASS=$(openssl rand -hex 12)
+          mkdir -p TMessagesProj/config
+          keytool -genkeypair -keystore TMessagesProj/config/exteraGram.jks -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=rynulu"
+          cat > API_KEYS <<EOF
+          APP_ID = ${{ secrets.APP_ID }}
+          APP_HASH = "${{ secrets.APP_HASH }}"
+          MAPS_V2_API = none
+          SIGNING_KEY_PASSWORD = $KS_PASS
+          SIGNING_KEY_ALIAS = mykey
+          SIGNING_KEY_STORE_PASSWORD = $KS_PASS
+          EOF
+
       - name: Build
-        env:
-          APP_ID: ${{ secrets.APP_ID }}
-          APP_HASH: ${{ secrets.APP_HASH }}
         run: |
           chmod +x gradlew
-          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> gradle.properties
-          EXTRA=""
-          if [ -n "$APP_ID" ]; then EXTRA="-PTELEGRAM_APP_ID=$APP_ID -PTELEGRAM_APP_HASH=$APP_HASH"; fi
-          ./gradlew :TMessagesProj:assembleDebug --no-daemon --stacktrace $EXTRA
+          set -o pipefail
+          ./gradlew :TMessagesProj:assembleFullArm64Debug --no-daemon 2>&1 | tee build.log
+
+      - name: Show error
+        if: failure()
+        run: |
+          grep -A 25 "What went wrong" build.log || tail -n 60 build.log
+
+      - name: Rename APK to rynuluGram
+        run: |
+          find TMessagesProj/build/outputs/apk -name "*.apk" | while read -r f; do
+            d=$(dirname "$f"); b=$(basename "$f")
+            n=$(echo "$b" | sed 's/[eE]xteraGram/rynuluGram/g')
+            if [ "$b" != "$n" ]; then mv "$f" "$d/$n"; fi
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: extera-expandable-player-apk
+          name: rynuluGram-expandable-apk
           path: TMessagesProj/build/outputs/apk/**/*.apk
