@@ -1,7 +1,6 @@
 package com.exteragram.messenger.preferences.appearance
 
 import android.content.Context
-import android.content.DialogInterface
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -201,12 +200,12 @@ class GlassColorCell(context: Context, private val onChanged: () -> Unit) : Line
         AlertDialog.Builder(ctx)
             .setTitle(getString(R.string.GlassColorCustom))
             .setView(content)
-            .setPositiveButton(getString(R.string.OK), DialogInterface.OnClickListener { _, _ ->
+            .setPositiveButton(getString(R.string.OK), AlertDialog.OnButtonClickListener { _, _ ->
                 glassOutlineColor = Color.HSVToColor(hsv)
                 refresh()
                 onChanged()
             })
-            .setNegativeButton(getString(R.string.Cancel), DialogInterface.OnClickListener { _, _ -> })
+            .setNegativeButton(getString(R.string.Cancel), AlertDialog.OnButtonClickListener { _, _ -> })
             .show()
     }
 }
