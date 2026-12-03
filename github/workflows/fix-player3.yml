@@ -1,0 +1,116 @@
+name: Fix Player 3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Patch player
+        run: |
+          python3 - <<'PYEOF'
+          import os, subprocess, sys
+          canon = "TMessagesProj/src/main/java/org/telegram/ui/Components/ExpandableMiniPlayer.java"
+          for f in subprocess.check_output(["git", "ls-files"]).decode().splitlines():
+              if f.lower().endswith("expandableminiplayer.java") and f != canon:
+                  os.remove(f); print("removed duplicate:", f)
+          src = open(canon, encoding="utf-8").read()
+          if "IconDrawable" in src:
+              print("already patched"); sys.exit(0)
+          reps = [
+            ("import android.graphics.Color;", "import android.graphics.Canvas;\nimport android.graphics.Color;\nimport android.graphics.Paint;\nimport android.graphics.Path;\nimport android.graphics.PixelFormat;\nimport android.graphics.RectF;\nimport android.graphics.drawable.Drawable;\nimport java.lang.reflect.Field;"),
+            ("seek.setMax(1000);", "seek.setMax(1000);\n        seek.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFF8E8E93));\n        seek.setThumbTintList(android.content.res.ColorStateList.valueOf(0xFFAEAEB2));"),
+            ("ImageView prev = icon(android.R.drawable.ic_media_previous);", "ImageView prev = circle(2);"),
+            ("play = icon(android.R.drawable.ic_media_play);", "play = circle(0);"),
+            ("ImageView next = icon(android.R.drawable.ic_media_next);", "ImageView next = circle(3);"),
+            ("play.setImageResource(MediaController.getInstance().isPlayingMessage(m) ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play);", "play.setImageDrawable(new IconDrawable(MediaController.getInstance().isPlayingMessage(m) ? 1 : 0));"),
+            ("anim.setDuration(220);", "anim.setDuration(300);\n        anim.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);"),
+            ("getLayoutParams().height = (int) a.getAnimatedValue();", "getLayoutParams().height = (int) a.getAnimatedValue();\n            expanded.setAlpha(((Integer) a.getAnimatedValue()) / (float) Math.max(1, maxH));"),
+            ("if (seek == null) return;", "if (seek == null) return;\n        anchor();"),
+            ("lastMsg = m;", "lastMsg = m; dismissedId = 0; if (nativeRow != null) nativeRow.setVisibility(VISIBLE);"),
+            ("setVisibility(VISIBLE);", "setVisibility(nativeRow == null || nativeRow.getVisibility() == VISIBLE ? VISIBLE : GONE);"),
+            ("dismissedId = lastMsg.getId();", "dismissedId = lastMsg.getId(); if (nativeRow != null) nativeRow.setVisibility(GONE);"),
+          ]
+          for old, new in reps:
+              if old not in src:
+                  print("MISSING TARGET:", old); sys.exit(1)
+              src = src.replace(old, new, 1)
+          block = '''
+            private View nativeRow; private int lastTop = -1;
+            private void anchor() {
+              findNativeRow();
+              if (nativeRow == null || nativeRow.getParent() == null || nativeRow.getHeight() <= 0) return;
+              int[] a = new int[2], b = new int[2];
+              nativeRow.getLocationInWindow(a);
+              if (getParent() instanceof View) ((View) getParent()).getLocationInWindow(b);
+              int top = a[1] - b[1] + nativeRow.getHeight() - dp(4);
+              if (top != lastTop && getLayoutParams() instanceof MarginLayoutParams) {
+                ((MarginLayoutParams) getLayoutParams()).topMargin = top;
+                lastTop = top;
+                setLayoutParams(getLayoutParams());
+              }
+            }
+            private void findNativeRow() {
+              if (nativeRow != null && nativeRow.getParent() != null) return;
+              Object act = getContext();
+              while (act instanceof android.content.ContextWrapper && !(act instanceof android.app.Activity)) act = ((android.content.ContextWrapper) act).getBaseContext();
+              if (act == null) return;
+              try {
+                for (Field f : act.getClass().getDeclaredFields()) {
+                  String n = f.getName().toLowerCase();
+                  if (!n.contains("music") && !n.contains("player") && !n.contains("pinned")) continue;
+                  f.setAccessible(true);
+                  Object v = f.get(act);
+                  if (v instanceof View && ((View) v).getHeight() > 0) { nativeRow = (View) v; return; }
+                }
+              } catch (Throwable ignored) {}
+            }
+            private ImageView circle(int type) {
+              ImageView i = new ImageView(getContext());
+              GradientDrawable d = new GradientDrawable();
+              d.setShape(GradientDrawable.OVAL);
+              d.setColor(0xFF8E8E93);
+              i.setBackground(d);
+              i.setImageDrawable(new IconDrawable(type));
+              i.setPadding(dp(15), dp(15), dp(15), dp(15));
+              return i;
+            }
+            private static class IconDrawable extends Drawable {
+              private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final int type;
+              IconDrawable(int t) { type = t; fill.setColor(Color.WHITE); stroke.setColor(Color.WHITE); stroke.setStyle(Paint.Style.STROKE); stroke.setStrokeWidth(2.4f); stroke.setStrokeCap(Paint.Cap.ROUND); }
+              @Override public void draw(Canvas c) {
+                float s = getBounds().width() / 24f;
+                c.save(); c.translate(getBounds().left, getBounds().top); c.scale(s, s);
+                Path p = new Path();
+                if (type == 0) { p.moveTo(8.5f, 5.5f); p.lineTo(19, 12); p.lineTo(8.5f, 18.5f); p.close(); c.drawPath(p, fill); }
+                else if (type == 1) { c.drawRoundRect(new RectF(7, 5.5f, 10.4f, 18.5f), 1.4f, 1.4f, fill); c.drawRoundRect(new RectF(13.6f, 5.5f, 17, 18.5f), 1.4f, 1.4f, fill); }
+                else if (type == 2) { c.drawRoundRect(new RectF(6, 5.5f, 8.2f, 18.5f), 1.1f, 1.1f, fill); p.moveTo(18, 5.5f); p.lineTo(9.5f, 12); p.lineTo(18, 18.5f); p.close(); c.drawPath(p, fill); }
+                else if (type == 3) { c.drawRoundRect(new RectF(15.8f, 5.5f, 18, 18.5f), 1.1f, 1.1f, fill); p.moveTo(6, 5.5f); p.lineTo(14.5f, 12); p.lineTo(6, 18.5f); p.close(); c.drawPath(p, fill); }
+                c.restore();
+              }
+              @Override public void setAlpha(int a) { fill.setAlpha(a); stroke.setAlpha(a); }
+              @Override public void setColorFilter(android.graphics.ColorFilter cf) { fill.setColorFilter(cf); stroke.setColorFilter(cf); }
+              @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+            }
+          '''
+          i = src.rstrip().rfind("}")
+          src = src[:i] + block + "}\n"
+          open(canon, "w", encoding="utf-8").write(src)
+          print("patched ok")
+          PYEOF
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Anchor player under native row, vector icons, telegram easing" || echo "nothing to commit"
+          git push
