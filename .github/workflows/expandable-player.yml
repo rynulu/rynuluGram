@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,43 +17,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Integrate into ChatActivity
-        run: |
-          python3 - <<'EOF'
-          import sys
-          p = "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
-          src = open(p, encoding="utf-8").read()
-          if "extera expandable player" in src:
-              print("already integrated"); sys.exit(0)
-          anchor = "return fragmentView;"
-          i = src.rfind(anchor)
-          if i < 0:
-              print("ANCHOR NOT FOUND"); sys.exit(1)
-          snippet = """
-          // >>> extera expandable player >>>
-          try {
-              final org.telegram.ui.Components.ExpandableMiniPlayer extPlayer = new org.telegram.ui.Components.ExpandableMiniPlayer(getParentActivity());
-              android.widget.FrameLayout.LayoutParams extLp = new android.widget.FrameLayout.LayoutParams(-1, -2);
-              extLp.gravity = android.view.Gravity.TOP;
-              extLp.topMargin = org.telegram.messenger.AndroidUtilities.dp(100);
-              extLp.leftMargin = extLp.rightMargin = org.telegram.messenger.AndroidUtilities.dp(8);
-              fragmentView.addView(extPlayer, extLp);
-              final Runnable[] extTick = new Runnable[1];
-              extTick[0] = () -> {
-                  if (!extPlayer.isAttachedToWindow()) return;
-                  extPlayer.update(org.telegram.messenger.MediaController.getInstance().getPlayingMessageObject());
-                  fragmentView.postDelayed(extTick[0], 500);
-              };
-              extPlayer.post(extTick[0]);
-          } catch (Throwable extE) { org.telegram.messenger.FileLog.e(extE); }
-          // <<< extera expandable player <<<
-          """
-          src = src[:i] + snippet + src[i:]
-          open(p, "w", encoding="utf-8").write(src)
-          print("integrated ok")
-          EOF
-
-          - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
@@ -102,6 +66,45 @@ jobs:
           SIGNING_KEY_ALIAS = mykey
           SIGNING_KEY_STORE_PASSWORD = $KS_PASS
           EOF
+
+      - name: Integrate player into ChatActivity
+        run: |
+          python3 - <<'PYEOF'
+          import sys, os
+          java = "TMessagesProj/src/main/java/org/telegram/ui/Components/ExpandableMiniPlayer.java"
+          if not os.path.exists(java):
+              print("MISSING ExpandableMiniPlayer.java - do step 1 first"); sys.exit(1)
+          p = "TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java"
+          src = open(p, encoding="utf-8").read()
+          if "exteraExpandablePlayer" in src:
+              print("already integrated"); sys.exit(0)
+          start = src.find("createView(Context context)")
+          i = src.find("return fragmentView;", start if start >= 0 else 0)
+          if i < 0:
+              i = src.rfind("return fragmentView;")
+          if i < 0:
+              print("ANCHOR NOT FOUND"); sys.exit(1)
+          snippet = """
+                  try {
+                      final org.telegram.ui.Components.ExpandableMiniPlayer extPlayer = new org.telegram.ui.Components.ExpandableMiniPlayer(context);
+                      android.widget.FrameLayout.LayoutParams extLp = new android.widget.FrameLayout.LayoutParams(-1, -2);
+                      extLp.gravity = android.view.Gravity.TOP;
+                      extLp.topMargin = org.telegram.messenger.AndroidUtilities.dp(100);
+                      extLp.leftMargin = extLp.rightMargin = org.telegram.messenger.AndroidUtilities.dp(8);
+                      ((android.view.ViewGroup) fragmentView).addView(extPlayer, extLp);
+                      final Runnable[] extTick = new Runnable[1];
+                      extTick[0] = () -> {
+                          if (!extPlayer.isAttachedToWindow()) return;
+                          extPlayer.update(org.telegram.messenger.MediaController.getInstance().getPlayingMessageObject());
+                          extPlayer.postDelayed(extTick[0], 500);
+                      };
+                      extPlayer.post(extTick[0]);
+                  } catch (Throwable extE) { org.telegram.messenger.FileLog.e(extE); }
+          """
+          src = src[:i] + snippet + src[i:]
+          open(p, "w", encoding="utf-8").write(src)
+          print("integrated ok")
+          PYEOF
 
       - name: Build
         run: |
