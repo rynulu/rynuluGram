@@ -1,0 +1,100 @@
+name: Fix Player
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fix compile errors
+        run: |
+          python3 - <<'PYEOF'
+          import os, subprocess, sys
+          canon = "TMessagesProj/src/main/java/org/telegram/ui/Components/ExpandableMiniPlayer.java"
+          files = subprocess.check_output(["git", "ls-files"]).decode().splitlines()
+          matches = [f for f in files if f.lower().endswith("expandableminiplayer.java")]
+          print("found copies:", matches)
+          for f in matches:
+              if f != canon:
+                  os.remove(f)
+                  print("removed duplicate:", f)
+          if not os.path.exists(canon):
+              print("canonical file missing"); sys.exit(1)
+          src = open(canon, encoding="utf-8").read()
+          if "audioTitle(" in src:
+              print("already fixed")
+          else:
+              src = src.replace('m.musicTitle != null ? m.musicTitle : "Audio"', 'audioTitle(m)')
+              src = src.replace('m.musicAuthor != null ? m.musicAuthor : ""', 'audioAuthor(m)')
+              src = src.replace('int dur = m.getDuration();', 'int dur = (int) m.getDuration();')
+              src = src.replace('float p = MediaController.getInstance().getProgress();', 'float p = progressOf(m);')
+              src = src.replace('seekToProgress(s.getProgress() / 1000f)', 'seekToProgress(lastMsg, s.getProgress() / 1000f)')
+              helpers = '''
+              private String reflectString(Object o, String name) {
+                  try {
+                      Object r = o.getClass().getMethod(name).invoke(o);
+                      if (r instanceof String) return (String) r;
+                  } catch (Throwable ignored) {}
+                  return null;
+              }
+
+              private String audioTitle(MessageObject m) {
+                  String t = reflectString(m, "getMusicTitle");
+                  if (t != null && t.length() > 0) return t;
+                  try {
+                      org.telegram.tgnet.TLRPC.Document d = m.getDocument();
+                      if (d != null && d.attributes != null) {
+                          for (org.telegram.tgnet.TLRPC.DocumentAttribute a : d.attributes) {
+                              if (a instanceof org.telegram.tgnet.TLRPC.TL_documentAttributeAudio) {
+                                  String s = ((org.telegram.tgnet.TLRPC.TL_documentAttributeAudio) a).title;
+                                  if (s != null && s.length() > 0) return s;
+                              }
+                          }
+                      }
+                  } catch (Throwable ignored) {}
+                  return "Audio";
+              }
+
+              private String audioAuthor(MessageObject m) {
+                  String t = reflectString(m, "getMusicAuthor");
+                  if (t != null) return t;
+                  try {
+                      org.telegram.tgnet.TLRPC.Document d = m.getDocument();
+                      if (d != null && d.attributes != null) {
+                          for (org.telegram.tgnet.TLRPC.DocumentAttribute a : d.attributes) {
+                              if (a instanceof org.telegram.tgnet.TLRPC.TL_documentAttributeAudio) {
+                                  String s = ((org.telegram.tgnet.TLRPC.TL_documentAttributeAudio) a).performer;
+                                  if (s != null) return s;
+                              }
+                          }
+                      }
+                  } catch (Throwable ignored) {}
+                  return "";
+              }
+
+              private float progressOf(MessageObject m) {
+                  Object mc = MediaController.getInstance();
+                  try { return (Float) mc.getClass().getMethod("getProgress", MessageObject.class).invoke(mc, m); } catch (Throwable ignored) {}
+                  try { return (Float) mc.getClass().getMethod("getProgress").invoke(mc); } catch (Throwable ignored) {}
+                  return 0f;
+              }
+          '''
+              i = src.rstrip().rfind("}")
+              src = src[:i] + helpers + "}\n"
+              open(canon, "w", encoding="utf-8").write(src)
+              print("fixed ok")
+          PYEOF
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Fix expandable player compile errors" || echo "nothing to commit"
+          git push
