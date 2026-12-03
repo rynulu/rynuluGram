@@ -9479,7 +9479,23 @@ public class ChatActivity extends BaseFragment implements
             });
         }
 
-        return fragmentView;
+        
+        try {
+            final org.telegram.ui.Components.ExpandableMiniPlayer extPlayer = new org.telegram.ui.Components.ExpandableMiniPlayer(context);
+            android.widget.FrameLayout.LayoutParams extLp = new android.widget.FrameLayout.LayoutParams(-1, -2);
+            extLp.gravity = android.view.Gravity.TOP;
+            extLp.topMargin = org.telegram.messenger.AndroidUtilities.dp(100);
+            extLp.leftMargin = extLp.rightMargin = org.telegram.messenger.AndroidUtilities.dp(8);
+            ((android.view.ViewGroup) fragmentView).addView(extPlayer, extLp);
+            final Runnable[] extTick = new Runnable[1];
+            extTick[0] = () -> {
+                if (!extPlayer.isAttachedToWindow()) return;
+                extPlayer.update(org.telegram.messenger.MediaController.getInstance().getPlayingMessageObject());
+                extPlayer.postDelayed(extTick[0], 500);
+            };
+            extPlayer.post(extTick[0]);
+        } catch (Throwable extE) { org.telegram.messenger.FileLog.e(extE); }
+return fragmentView;
     }
 
     private void applyHeaderMenuGlass() {
