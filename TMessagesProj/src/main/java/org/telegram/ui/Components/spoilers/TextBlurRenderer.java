@@ -51,12 +51,12 @@ public final class TextBlurRenderer {
         paint.setShader(null);
         switch (style) {
             case STYLE_MOSAIC:
-                final int pad = AndroidUtilities.dp(8f);
-                canvas.clipRect(bounds.left - pad, bounds.top, bounds.right + pad, bounds.bottom);
+                // everything stays inside the bounds: the cell repaints only that area, anything outside would stick
+                canvas.clipRect(bounds);
                 drawMosaic(canvas, bounds, rgb, baseAlpha, t);
                 break;
             case STYLE_SOFT:
-                // no clipping: the fog fades out by itself and spills a little past the text
+                canvas.clipRect(bounds);
                 drawSoft(canvas, bounds, rgb, baseAlpha, t);
                 break;
             case STYLE_LINES:
@@ -119,7 +119,7 @@ public final class TextBlurRenderer {
         }
     }
 
-    /** Drifting fog made of overlapping soft blobs. */
+    /** Drifting fog made of overlapping soft blobs. It fades out inside the bounds, so no edges are visible. */
     private static void drawSoft(Canvas canvas, Rect b, int rgb, int baseAlpha, float t) {
         if (softShader == null || softShaderRgb != rgb) {
             softShader = new RadialGradient(0f, 0f, 1f,
@@ -131,23 +131,23 @@ public final class TextBlurRenderer {
         final float h = b.height();
         final float w = b.width();
         final float step = Math.max(AndroidUtilities.dpf2(3f), h * 0.26f);
-        final int count = Math.max(2, (int) Math.ceil(w / step) + 1);
-        final float spacing = w / (count - 1);
+        // the outer blobs sit inside, so that their fade ends at the edge of the bounds
+        final float inset = Math.min(w / 2f, step * 2.0f * 0.8f);
+        final float span = w - 2f * inset;
+        final int count = Math.max(2, (int) Math.ceil(span / step) + 1);
+        final float spacing = span / (count - 1);
         final float cy = b.centerY();
         final int seed = b.left * 13 + b.top * 7;
         for (int i = 0; i < count; i++) {
             final float n1 = noise(i, 1, seed);
             final float n2 = noise(i, 2, seed);
             final float n3 = noise(i, 5, seed);
-            final float cx = b.left + i * spacing
-                    + (float) Math.sin(t * (0.5f + 0.5f * n1) + n2 * TWO_PI) * step * 0.9f;
-            final float cyy = cy + (float) Math.sin(t * (0.4f + 0.5f * n2) + n3 * TWO_PI) * h * 0.12f;
-            final float rx = step * (2.4f + 0.9f * n1 + 0.25f * (float) Math.sin(t * 0.9f + n3 * TWO_PI));
-            final float ry = h * (0.62f + 0.22f * n2 + 0.08f * (float) Math.sin(t * 0.7f + n1 * TWO_PI));
-            float a = (0.34f + 0.22f * n2) * (0.8f + 0.2f * (float) Math.sin(t * 0.8f + n3 * TWO_PI));
-            if (i == 0 || i == count - 1) {
-                a *= 0.8f;
-            }
+            final float cx = b.left + inset + i * spacing
+                    + (float) Math.sin(t * (0.5f + 0.5f * n1) + n2 * TWO_PI) * step * 0.6f;
+            final float cyy = cy + (float) Math.sin(t * (0.4f + 0.5f * n2) + n3 * TWO_PI) * h * 0.06f;
+            final float rx = step * (1.8f + 0.6f * n1 + 0.15f * (float) Math.sin(t * 0.9f + n3 * TWO_PI));
+            final float ry = h * (0.52f + 0.10f * n2 + 0.04f * (float) Math.sin(t * 0.7f + n1 * TWO_PI));
+            final float a = (0.42f + 0.24f * n2) * (0.8f + 0.2f * (float) Math.sin(t * 0.8f + n3 * TWO_PI));
             paint.setAlpha(Math.round(baseAlpha * a));
             canvas.save();
             canvas.translate(cx, cyy);

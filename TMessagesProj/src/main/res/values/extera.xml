@@ -1494,8 +1494,8 @@
     <string name="TabsGesturesHeader">Tab bar gestures</string>
     <string name="TabsDoubleTapChats">Double tap on Chats</string>
     <string name="TabsDoubleTapAction">Double tap action</string>
-    <string name="TabsDoubleTapUnread">To the first unread chat</string>
-    <string name="TabsDoubleTapTop">To the very top</string>
+    <string name="TabsDoubleTapUnread">Unread</string>
+    <string name="TabsDoubleTapTop">To top</string>
     <string name="TabsLongTapSettings">Long tap on Settings</string>
     <string name="TabsLongTapInfo">Quick actions: Focus mode and energy saving.</string>
     <string name="FocusModeTitle">Focus mode</string>
@@ -1510,4 +1510,12 @@
     <string name="FocusSummary">While in Focus: %1$d new messages in %2$d chats</string>
     <string name="FocusSummaryMore">and %1$d more</string>
     <string name="EnergySavingQuick">Energy saving</string>
+    <string name="TabsDoubleTapActionShort">Action</string>
+    <string name="TabsDoubleTapArchive">Archive</string>
+    <string name="TabsDoubleTapSaved">Saved</string>
+    <string name="TabsDoubleTapFocus">Focus</string>
+    <string name="TabsDoubleTapChosen">Chosen chat</string>
+    <string name="TabsDoubleTapEnergy">Energy</string>
+    <string name="TabsDoubleTapChat">Chat to open</string>
+    <string name="TabsDoubleTapNoChat">Not chosen</string>
 </resources>

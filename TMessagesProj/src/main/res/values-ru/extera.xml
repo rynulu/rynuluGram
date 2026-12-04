@@ -1448,8 +1448,8 @@
     <string name="TabsGesturesHeader">Жесты на нижней панели</string>
     <string name="TabsDoubleTapChats">Двойной тап по «Чаты»</string>
     <string name="TabsDoubleTapAction">Действие двойного тапа</string>
-    <string name="TabsDoubleTapUnread">К первому непрочитанному чату</string>
-    <string name="TabsDoubleTapTop">В самый верх</string>
+    <string name="TabsDoubleTapUnread">Непрочитанные</string>
+    <string name="TabsDoubleTapTop">Наверх</string>
     <string name="TabsLongTapSettings">Долгий тап по «Настройки»</string>
     <string name="TabsLongTapInfo">Быстрые действия: режим «Фокус» и экономия.</string>
     <string name="FocusModeTitle">Режим «Фокус»</string>
@@ -1464,4 +1464,12 @@
     <string name="FocusSummary">Пока вы были в «Фокусе»: %1$d новых сообщений в %2$d чатах</string>
     <string name="FocusSummaryMore">и ещё %1$d</string>
     <string name="EnergySavingQuick">Режим экономии</string>
+    <string name="TabsDoubleTapActionShort">Действие</string>
+    <string name="TabsDoubleTapArchive">Архив</string>
+    <string name="TabsDoubleTapSaved">Избранное</string>
+    <string name="TabsDoubleTapFocus">Фокус</string>
+    <string name="TabsDoubleTapChosen">Выбранный чат</string>
+    <string name="TabsDoubleTapEnergy">Экономия</string>
+    <string name="TabsDoubleTapChat">Какой чат открывать</string>
+    <string name="TabsDoubleTapNoChat">Не выбран</string>
 </resources>

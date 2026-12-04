@@ -725,16 +725,60 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             return false;
         }
         lastChatsTapTime = 0;
-        final DialogsActivity dialogs = getDialogsActivity();
-        if (dialogs == null || viewPager.getCurrentPosition() != indexToPosition(INDEX_CHATS)) {
+        if (viewPager.getCurrentPosition() != indexToPosition(INDEX_CHATS)) {
             return false;
         }
-        if (ExteraConfig.getTabsDoubleTapAction() == 1) {
-            dialogs.scrollToTop(true, true);
-        } else {
-            dialogs.scrollToFirstUnread(true);
-        }
+        runTabAction(ExteraConfig.getTabsDoubleTapAction(), getDialogsActivity());
         return true;
+    }
+
+    /** The actions that can be given to a tab bar gesture. */
+    private void runTabAction(int action, DialogsActivity dialogs) {
+        switch (action) {
+            case 1:
+                if (dialogs != null) {
+                    dialogs.scrollToTop(true, true);
+                }
+                break;
+            case 2: {
+                final android.os.Bundle args = new android.os.Bundle();
+                args.putInt("folderId", 1);
+                presentFragment(new DialogsActivity(args));
+                break;
+            }
+            case 3: {
+                final android.os.Bundle args = new android.os.Bundle();
+                args.putLong("user_id", getUserConfig().getClientUserId());
+                presentFragment(new ChatActivity(args));
+                break;
+            }
+            case 4:
+                if (FocusMode.isFeatureEnabled()) {
+                    toggleFocusMode();
+                }
+                break;
+            case 5: {
+                final long id = ExteraConfig.getTabsDoubleTapChat();
+                final android.os.Bundle args = new android.os.Bundle();
+                if (org.telegram.messenger.DialogObject.isUserDialog(id)) {
+                    args.putLong("user_id", id);
+                } else if (org.telegram.messenger.DialogObject.isChatDialog(id)) {
+                    args.putLong("chat_id", -id);
+                } else {
+                    break;
+                }
+                presentFragment(new ChatActivity(args));
+                break;
+            }
+            case 6:
+                presentFragment(new LiteModeSettingsActivity());
+                break;
+            default:
+                if (dialogs != null) {
+                    dialogs.scrollToFirstUnread(true);
+                }
+                break;
+        }
     }
 
     private void toggleFocusMode() {

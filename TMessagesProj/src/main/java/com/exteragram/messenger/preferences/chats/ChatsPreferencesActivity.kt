@@ -151,7 +151,8 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         FOCUS_ENABLED,
         FOCUS_SCHEDULE,
         FOCUS_SCHEDULE_START,
-        FOCUS_SCHEDULE_END;
+        FOCUS_SCHEDULE_END,
+        TABS_DOUBLE_TAP_CHAT;
 
         val id: Int = ordinal + 1
     }
@@ -289,7 +290,12 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         )
         tabsActionOptions = arrayOf(
             getString(R.string.TabsDoubleTapUnread),
-            getString(R.string.TabsDoubleTapTop)
+            getString(R.string.TabsDoubleTapTop),
+            getString(R.string.TabsDoubleTapArchive),
+            getString(R.string.TabsDoubleTapSaved),
+            getString(R.string.TabsDoubleTapFocus),
+            getString(R.string.TabsDoubleTapChosen),
+            getString(R.string.TabsDoubleTapEnergy)
         )
         recognitionLanguageOptions = languageCodes.map {
             RecognitionModelDialogs.getRecognitionLanguageOption(it)
@@ -418,7 +424,10 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(ChatsItem.MOTION_BLUR_TRANSITIONS, getString(R.string.MotionBlurTransitions), motionBlurTransitions, getString(R.string.MotionBlurInfo), linkAlias = "motionBlurTransitions"))
         items.add(uButton(ChatsItem.MOTION_BLUR_STRENGTH, getString(R.string.MotionBlurStrength), value = motionBlurOptions[motionBlurStrength.coerceIn(0, 2)], linkAlias = "motionBlurStrength"))
         items.add(uCheck(ChatsItem.TABS_DOUBLE_TAP, getString(R.string.TabsDoubleTapChats), tabsDoubleTapChats, linkAlias = "tabsDoubleTapChats"))
-        items.add(uButton(ChatsItem.TABS_DOUBLE_TAP_ACTION, getString(R.string.TabsDoubleTapAction), value = tabsActionOptions[tabsDoubleTapAction.coerceIn(0, 1)], linkAlias = "tabsDoubleTapAction"))
+        items.add(uButton(ChatsItem.TABS_DOUBLE_TAP_ACTION, getString(R.string.TabsDoubleTapActionShort), value = tabsActionOptions[tabsDoubleTapAction.coerceIn(0, 6)], linkAlias = "tabsDoubleTapAction"))
+        if (tabsDoubleTapAction == 5) {
+            items.add(uButton(ChatsItem.TABS_DOUBLE_TAP_CHAT, getString(R.string.TabsDoubleTapChat), value = doubleTapChatName(), linkAlias = "tabsDoubleTapChat"))
+        }
         items.add(uCheck(ChatsItem.TABS_LONG_TAP, getString(R.string.TabsLongTapSettings), tabsLongTapSettings, getString(R.string.TabsLongTapInfo), linkAlias = "tabsLongTapSettings"))
         items.add(uCheck(ChatsItem.FOCUS_ENABLED, getString(R.string.FocusModeTitle), focusModeEnabled, getString(R.string.FocusModeInfo), linkAlias = "focusMode"))
         items.add(uCheck(ChatsItem.FOCUS_SCHEDULE, getString(R.string.FocusSchedule), focusScheduleEnabled, linkAlias = "focusSchedule"))
@@ -549,9 +558,14 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
                 }
             ChatsItem.TABS_DOUBLE_TAP -> toggleBooleanSettingAndRefresh(item) { tabsDoubleTapChats = it }
             ChatsItem.TABS_DOUBLE_TAP_ACTION ->
-                showListDialog(item, tabsActionOptions, getString(R.string.TabsDoubleTapAction), tabsDoubleTapAction.coerceIn(0, 1)) { i ->
+                showListDialog(item, tabsActionOptions, getString(R.string.TabsDoubleTapAction), tabsDoubleTapAction.coerceIn(0, 6)) { i ->
                     tabsDoubleTapAction = i
+                    if (i == 5 && tabsDoubleTapChat == 0L) {
+                        pickDoubleTapChat()
+                    }
+                    listView.adapter.update(true)
                 }
+            ChatsItem.TABS_DOUBLE_TAP_CHAT -> pickDoubleTapChat()
             ChatsItem.TABS_LONG_TAP -> toggleBooleanSettingAndRefresh(item) { tabsLongTapSettings = it }
             ChatsItem.FOCUS_ENABLED -> toggleBooleanSettingAndRefresh(item) {
                 focusModeEnabled = it
@@ -592,6 +606,33 @@ class ChatsPreferencesActivity : BasePreferencesActivity() {
             if (textBlurStyle != before) parentLayout.rebuildFragments(0)
             listView.adapter.update(true)
         })
+    }
+
+    private fun doubleTapChatName(): CharSequence {
+        val id = tabsDoubleTapChat
+        if (id == 0L) return getString(R.string.TabsDoubleTapNoChat)
+        val controller = messagesController
+        return if (org.telegram.messenger.DialogObject.isUserDialog(id)) {
+            controller.getUser(id)?.let { org.telegram.messenger.UserObject.getUserName(it) } ?: ""
+        } else {
+            controller.getChat(-id)?.title ?: ""
+        }
+    }
+
+    private fun pickDoubleTapChat() {
+        val args = android.os.Bundle()
+        args.putBoolean("onlySelect", true)
+        args.putBoolean("checkCanWrite", false)
+        val picker = org.telegram.ui.DialogsActivity(args)
+        picker.setDelegate(org.telegram.ui.DialogsActivity.DialogsActivityDelegate { fragment, dids, _, _, _, _, _, _ ->
+            if (dids.isNotEmpty()) {
+                tabsDoubleTapChat = dids[0].dialogId
+            }
+            fragment.finishFragment()
+            listView.adapter.update(true)
+            true
+        })
+        presentFragment(picker)
     }
 
     private fun formatFocusTime(total: Int): CharSequence = String.format("%02d:%02d", total / 60, total % 60)
