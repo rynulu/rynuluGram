@@ -145,8 +145,13 @@ public final class TextBlurRenderer {
             final float cx = b.left + inset + i * spacing
                     + (float) Math.sin(t * (0.5f + 0.5f * n1) + n2 * TWO_PI) * step * 0.6f;
             final float cyy = cy + (float) Math.sin(t * (0.4f + 0.5f * n2) + n3 * TWO_PI) * h * 0.06f;
-            final float rx = step * (1.8f + 0.6f * n1 + 0.15f * (float) Math.sin(t * 0.9f + n3 * TWO_PI));
-            final float ry = h * (0.52f + 0.10f * n2 + 0.04f * (float) Math.sin(t * 0.7f + n1 * TWO_PI));
+            // softedge-v1: the blob never reaches past the bounds, so it fades to zero before the edge
+            final float room = Math.min(cx - b.left, b.right - cx);
+            final float roomY = Math.min(cyy - b.top, b.bottom - cyy);
+            final float rx = Math.min(step * (1.8f + 0.6f * n1 + 0.15f * (float) Math.sin(t * 0.9f + n3 * TWO_PI)),
+                    Math.max(room, AndroidUtilities.dpf2(1f)));
+            final float ry = Math.min(h * (0.52f + 0.10f * n2 + 0.04f * (float) Math.sin(t * 0.7f + n1 * TWO_PI)),
+                    Math.max(roomY, AndroidUtilities.dpf2(1f)));
             final float a = (0.42f + 0.24f * n2) * (0.8f + 0.2f * (float) Math.sin(t * 0.8f + n3 * TWO_PI));
             paint.setAlpha(Math.round(baseAlpha * a));
             canvas.save();
