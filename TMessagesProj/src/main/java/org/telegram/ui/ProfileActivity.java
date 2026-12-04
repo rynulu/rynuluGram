@@ -180,6 +180,7 @@ import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.Components.notes.NoteStyle;
+import org.telegram.ui.Components.notes.NoteLook;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.AuthTokensHelper;
 import org.telegram.messenger.BillingController;
@@ -14497,7 +14498,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             getString(R.string.ProfileNotesInfo),
                             needsDivider
                         );
-                        NoteStyle.decorate(detailCell, NoteStyle.getType(getContext(), userId));
+                        NoteStyle.decorate(detailCell, NoteStyle.getType(getContext(), userId), userId);
                     } else if (position == usernameRow) {
                         String username = null;
                         CharSequence text;
@@ -17306,6 +17307,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         o.setScrimViewBackground(listView.getClipBackground(view));
         o.setLongPressSelectionEnabled(false);
         o.add(R.drawable.msg_edit, "Вид заметки", () -> showNoteTypeDialog(position));
+        o.add(R.drawable.msg_edit, "Оформление", () -> NoteLook.showMenu(getContext(), userId, () -> listAdapter.notifyItemChanged(position)));
         o.addIf(userInfo != null, R.drawable.msg_copy, getString(R.string.Copy), () -> {
             if (userInfo == null) return;
             final CharSequence text = MessageObject.formatTextWithEntities(userInfo.note, false);

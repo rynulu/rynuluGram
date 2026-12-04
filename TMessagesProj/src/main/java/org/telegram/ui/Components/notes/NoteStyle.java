@@ -134,11 +134,14 @@ public final class NoteStyle {
     }
 
     /** Скруглённая цветная плашка вокруг текста заметки и значок справа. */
-    public static void decorate(TextDetailCell cell, Type type) {
-        final GradientDrawable bg = new GradientDrawable();
-        bg.setColor((accent(type) & 0x00FFFFFF) | 0x26000000);
-        bg.setCornerRadius(AndroidUtilities.dp(16));
-        cell.textView.setBackground(bg);
+    public static void decorate(TextDetailCell cell, Type type, long userId) {
+        cell.textView.setBackground(NoteLook.background(cell.getContext(), userId, accent(type)));
+        final int tc = NoteLook.textColor(cell.getContext(), userId);
+        if (tc != 0) {
+            cell.textView.setTextColor(tc);
+        } else {
+            cell.updateColors();
+        }
         cell.textView.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(10), AndroidUtilities.dp(14), AndroidUtilities.dp(10));
         final ViewGroup.LayoutParams lp = cell.textView.getLayoutParams();
         if (lp instanceof FrameLayout.LayoutParams) {
