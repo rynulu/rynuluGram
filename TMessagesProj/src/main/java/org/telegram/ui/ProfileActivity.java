@@ -179,6 +179,7 @@ import com.exteragram.messenger.utils.system.VibratorUtils;
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.ui.Components.notes.NoteStyle;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.AuthTokensHelper;
 import org.telegram.messenger.BillingController;
@@ -14489,16 +14490,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
                         if (userInfo == null) return;
                         TLRPC.TL_textWithEntities note = userInfo.note;
-                        CharSequence text;
-                        if (!UserConfig.getInstance(currentAccount).isPremium()) {
-                            text = MessageObject.formatTextWithEntities(MessageObject.removeLinks(note));
-                        } else {
-                            text = MessageObject.formatTextWithEntities(note);
-                            if (!(text instanceof SpannableStringBuilder)) {
-                                text = new SpannableStringBuilder(text);
-                            }
-                            AndroidUtilities.addLinksSafe((SpannableStringBuilder) text, Linkify.WEB_URLS, false, false);
-                        }
+                        CharSequence text = NoteStyle.format(getContext(), userId, note, UserConfig.getInstance(currentAccount).isPremium());
                         detailCell.setTextAndValue(
                             text,
                             getString(R.string.ProfileNotes),
@@ -17289,10 +17281,30 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     }
 
+    private void showNoteTypeDialog(final int position) {
+        if (getContext() == null) return;
+        final NoteStyle.Type[] all = NoteStyle.Type.values();
+        final CharSequence[] titles = new CharSequence[all.length];
+        for (int i = 0; i < all.length; i++) titles[i] = all[i].title;
+        showDialog(new AlertDialog.Builder(getContext(), getResourceProvider())
+                .setTitle("Вид заметки")
+                .setItems(titles, (di, which) -> {
+                    final NoteStyle.Type type = all[which];
+                    NoteStyle.setType(getContext(), userId, type);
+                    if (type == NoteStyle.Type.REMINDER) {
+                        NoteStyle.pickReminder(getContext(), userId, () -> listAdapter.notifyItemChanged(position));
+                    } else {
+                        listAdapter.notifyItemChanged(position);
+                    }
+                })
+                .create());
+    }
+
     private boolean editNotes(View view, int position) {
         final ItemOptions o = ItemOptions.makeOptions(this, view);
         o.setScrimViewBackground(listView.getClipBackground(view));
         o.setLongPressSelectionEnabled(false);
+        o.add(R.drawable.msg_edit, "Вид заметки", () -> showNoteTypeDialog(position));
         o.addIf(userInfo != null, R.drawable.msg_copy, getString(R.string.Copy), () -> {
             if (userInfo == null) return;
             final CharSequence text = MessageObject.formatTextWithEntities(userInfo.note, false);
