@@ -14497,6 +14497,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             getString(R.string.ProfileNotesInfo),
                             needsDivider
                         );
+                        NoteStyle.decorate(detailCell, NoteStyle.getType(getContext(), userId));
                     } else if (position == usernameRow) {
                         String username = null;
                         CharSequence text;
