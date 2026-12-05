@@ -1,0 +1,369 @@
+
+======================================================================
+DialogCell: фон строки (4190-4380)
+======================================================================
+##### ./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java [4190-4380]
+4190:                     backgroundColor = Theme.getColor(Theme.key_chats_archivePinBackground, resourcesProvider);
+4191:                     revealBackgroundColor = Theme.getColor(Theme.key_chats_archiveBackground, resourcesProvider);
+4192:                     swipeMessage = getString(swipeMessageStringId = R.string.Unarchive);
+4193:                     translationDrawable = Theme.dialogs_unarchiveDrawable;
+4194:                 }
+4195:             }
+4196: 
+4197:             if (swipeCanceled && lastDrawTranslationDrawable != null) {
+4198:                 translationDrawable = lastDrawTranslationDrawable;
+4199:                 swipeMessageStringId = lastDrawSwipeMessageStringId;
+4200:             } else {
+4201:                 lastDrawTranslationDrawable = translationDrawable;
+4202:                 lastDrawSwipeMessageStringId = swipeMessageStringId;
+4203:             }
+4204: 
+4205:             if (!translationAnimationStarted && Math.abs(translationX) > dp(43)) {
+4206:                 translationAnimationStarted = true;
+4207:                 translationDrawable.setProgress(0.0f);
+4208:                 translationDrawable.setCallback(this);
+4209:                 translationDrawable.start();
+4210:             }
+4211: 
+4212:             float tx = getMeasuredWidth() + translationX;
+4213:             if (currentRevealProgress < 1.0f) {
+4214:                 Theme.dialogs_pinnedPaint.setColor(backgroundColor);
+4215:                 canvas.drawRect(tx - dp(8), 0, getMeasuredWidth(), getMeasuredHeight(), Theme.dialogs_pinnedPaint);
+4216:                 if (currentRevealProgress == 0) {
+4217:                     if (Theme.dialogs_archiveDrawableRecolored) {
+4218:                         Theme.dialogs_archiveDrawable.setLayerColor("Arrow", Theme.getNonAnimatedColor(Theme.key_chats_archiveBackground));
+4219:                         Theme.dialogs_archiveDrawableRecolored = false;
+4220:                     }
+4221:                     if (Theme.dialogs_hidePsaDrawableRecolored) {
+4222:                         Theme.dialogs_hidePsaDrawable.beginApplyLayerColors();
+4223:                         Theme.dialogs_hidePsaDrawable.setLayerColor("Line 1", Theme.getNonAnimatedColor(Theme.key_chats_archiveBackground));
+4224:                         Theme.dialogs_hidePsaDrawable.setLayerColor("Line 2", Theme.getNonAnimatedColor(Theme.key_chats_archiveBackground));
+4225:                         Theme.dialogs_hidePsaDrawable.setLayerColor("Line 3", Theme.getNonAnimatedColor(Theme.key_chats_archiveBackground));
+4226:                         Theme.dialogs_hidePsaDrawable.commitApplyLayerColors();
+4227:                         Theme.dialogs_hidePsaDrawableRecolored = false;
+4228:                     }
+4229:                 }
+4230:             }
+4231:             int drawableX = getMeasuredWidth() - dp(43) - translationDrawable.getIntrinsicWidth() / 2;
+4232:             int drawableY = (getMeasuredHeight() - dp(52)) / 2;
+4233:             int drawableCx = drawableX + translationDrawable.getIntrinsicWidth() / 2;
+4234:             int drawableCy = drawableY + translationDrawable.getIntrinsicHeight() / 2;
+4235: 
+4236:             if (currentRevealProgress > 0.0f) {
+4237:                 canvas.save();
+4238:                 canvas.clipRect(tx - dp(8), 0, getMeasuredWidth(), getMeasuredHeight());
+4239:                 Theme.dialogs_pinnedPaint.setColor(revealBackgroundColor);
+4240: 
+4241:                 float rad = (float) Math.sqrt(drawableCx * drawableCx + (drawableCy - getMeasuredHeight()) * (drawableCy - getMeasuredHeight()));
+4242:                 canvas.drawCircle(drawableCx, drawableCy, rad * AndroidUtilities.accelerateInterpolator.getInterpolation(currentRevealProgress), Theme.dialogs_pinnedPaint);
+4243:                 canvas.restore();
+4244: 
+4245:                 if (!Theme.dialogs_archiveDrawableRecolored) {
+4246:                     Theme.dialogs_archiveDrawable.setLayerColor("Arrow", Theme.getNonAnimatedColor(Theme.key_chats_archivePinBackground));
+4247:                     Theme.dialogs_archiveDrawableRecolored = true;
+4248:                 }
+4249:                 if (!Theme.dialogs_hidePsaDrawableRecolored) {
+4250:                     Theme.dialogs_hidePsaDrawable.beginApplyLayerColors();
+4251:                     Theme.dialogs_hidePsaDrawable.setLayerColor("Line 1", Theme.getNonAnimatedColor(Theme.key_chats_archivePinBackground));
+4252:                     Theme.dialogs_hidePsaDrawable.setLayerColor("Line 2", Theme.getNonAnimatedColor(Theme.key_chats_archivePinBackground));
+4253:                     Theme.dialogs_hidePsaDrawable.setLayerColor("Line 3", Theme.getNonAnimatedColor(Theme.key_chats_archivePinBackground));
+4254:                     Theme.dialogs_hidePsaDrawable.commitApplyLayerColors();
+4255:                     Theme.dialogs_hidePsaDrawableRecolored = true;
+4256:                 }
+4257:             }
+4258: 
+4259:             canvas.save();
+4260:             canvas.translate(drawableX, drawableY);
+4261:             if (currentRevealBounceProgress != 0.0f && currentRevealBounceProgress != 1.0f) {
+4262:                 float scale = 1.0f + interpolator.getInterpolation(currentRevealBounceProgress);
+4263:                 canvas.scale(scale, scale, translationDrawable.getIntrinsicWidth() / 2, translationDrawable.getIntrinsicHeight() / 2);
+4264:             }
+4265:             setDrawableBounds(translationDrawable, 0, 0);
+4266:             translationDrawable.draw(canvas);
+4267:             canvas.restore();
+4268: 
+4269:             canvas.clipRect(tx, 0, getMeasuredWidth(), getMeasuredHeight());
+4270: 
+4271:             int width = (int) Math.ceil(Theme.dialogs_countTextPaint2.measureText(swipeMessage));
+4272: 
+4273:             if (swipeMessageTextId != swipeMessageStringId || swipeMessageWidth != getMeasuredWidth()) {
+4274:                 swipeMessageTextId = swipeMessageStringId;
+4275:                 swipeMessageWidth = getMeasuredWidth();
+4276:                 swipeMessageTextLayout = new StaticLayout(swipeMessage, Theme.dialogs_archiveTextPaint, Math.min(dp(80), width), Layout.Alignment.ALIGN_CENTER, 1.0f, 0.0f, false);
+4277: 
+4278:                 if (swipeMessageTextLayout.getLineCount() > 1) {
+4279:                     swipeMessageTextLayout = new StaticLayout(swipeMessage, Theme.dialogs_archiveTextPaintSmall, Math.min(dp(82), width), Layout.Alignment.ALIGN_CENTER, 1.0f, 0.0f, false);
+4280:                 }
+4281:             }
+4282: 
+4283:             if (swipeMessageTextLayout != null) {
+4284:                 canvas.save();
+4285:                 float yOffset = swipeMessageTextLayout.getLineCount() > 1 ? -dp(4) : 0;
+4286:                 canvas.translate(getMeasuredWidth() - dp(43) - swipeMessageTextLayout.getWidth() / 2f, drawableY + dp(52 - 16) + yOffset);
+4287:                 swipeMessageTextLayout.draw(canvas);
+4288:                 canvas.restore();
+4289:             }
+4290:             canvas.restore();
+4291:         } else if (translationDrawable != null) {
+4292:             translationDrawable.stop();
+4293:             translationDrawable.setProgress(0.0f);
+4294:             translationDrawable.setCallback(null);
+4295:             translationDrawable = null;
+4296:             translationAnimationStarted = false;
+4297:         }
+4298: 
+4299:         if (translationX != 0) {
+4300:             canvas.save();
+4301:             canvas.translate(translationX, 0);
+4302:             gtx += translationX;
+4303:         }
+4304: 
+4305:         float cornersRadius = dp(8) * cornerProgress;
+4306:         if (isSelected) {
+4307:             rect.set(0, 0, getMeasuredWidth(), AndroidUtilities.lerp(getMeasuredHeight(), getCollapsedHeight(), rightFragmentOpenedProgress));
+4308:             rect.offset(0, -translateY + collapseOffset);
+4309:             canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_tabletSeletedPaint);
+4310:         }
+4311: 
+4312:         canvas.save();
+4313:         canvas.translate(0, -rightFragmentOffset * rightFragmentOpenedProgress);
+4314:         if (currentDialogFolderId != 0 && (!SharedConfig.archiveHidden || archiveBackgroundProgress != 0)) {
+4315:             Theme.dialogs_pinnedPaint.setColor(AndroidUtilities.getOffsetColor(0, Theme.getColor(Theme.key_chats_pinnedOverlay, resourcesProvider), archiveBackgroundProgress, 1.0f));
+4316:             Theme.dialogs_pinnedPaint.setAlpha((int) (Theme.dialogs_pinnedPaint.getAlpha() * (1f - rightFragmentOpenedProgress)));
+4317:             // canvas.drawRect(-xOffset, 0, getMeasuredWidth(), getMeasuredHeight() - translateY, Theme.dialogs_pinnedPaint);
+4318:         } else if (getIsPinned() || drawPinBackground) {
+4319:             Theme.dialogs_pinnedPaint.setColor(Theme.getColor(Theme.key_chats_pinnedOverlay, resourcesProvider));
+4320:             Theme.dialogs_pinnedPaint.setAlpha((int) (Theme.dialogs_pinnedPaint.getAlpha() * (1f - rightFragmentOpenedProgress)));
+4321:             //canvas.drawRect(-xOffset, 0, getMeasuredWidth(), getMeasuredHeight() - translateY, Theme.dialogs_pinnedPaint);
+4322:         }
+4323:         canvas.restore();
+4324: 
+4325:         updateHelper.updateAnimationValues();
+4326: 
+4327:         if (collapseOffset != 0) {
+4328:             canvas.save();
+4329:             canvas.translate(0, collapseOffset);
+4330:             gty += collapseOffset;
+4331:         }
+4332: 
+4333:         if (rightFragmentOpenedProgress != 1) {
+4334:             int restoreToCount = -1;
+4335:             if (rightFragmentOpenedProgress != 0) {
+4336:                 float startAnimationProgress = Utilities.clamp(rightFragmentOpenedProgress / 0.4f, 1f, 0);
+4337:                 if (SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH) {
+4338:                     restoreToCount = canvas.saveLayerAlpha(dp(RightSlidingDialogContainer.getRightPaddingSize() + 1) - dp(8) * (1f - startAnimationProgress), 0, getMeasuredWidth(), getMeasuredHeight()
+4339:                 } else {
+4340:                     restoreToCount = canvas.save();
+4341:                     canvas.clipRect(dp(RightSlidingDialogContainer.getRightPaddingSize() + 1) - dp(8) * (1f - startAnimationProgress), 0, getMeasuredWidth(), getMeasuredHeight());
+4342:                 }
+4343:                 canvas.translate(-(getMeasuredWidth() - dp(74)) * 0.7f * rightFragmentOpenedProgress, 0);
+4344:                 gtx += -(getMeasuredWidth() - dp(74)) * 0.7f * rightFragmentOpenedProgress;
+4345:             }
+4346: 
+4347:             if (translationX != 0 || cornerProgress != 0.0f) {
+4348:                 canvas.save();
+4349: 
+4350:                 Theme.dialogs_pinnedPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
+4351:                 rect.set(getMeasuredWidth() - dp(64), 0, getMeasuredWidth(), getMeasuredHeight());
+4352:                 rect.offset(0, -translateY);
+4353:                 canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_pinnedPaint);
+4354: 
+4355:                 if (isSelected) {
+4356:                     canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_tabletSeletedPaint);
+4357:                 }
+4358: 
+4359:                 if (currentDialogFolderId != 0 && (!SharedConfig.archiveHidden || archiveBackgroundProgress != 0)) {
+4360:                     Theme.dialogs_pinnedPaint.setColor(AndroidUtilities.getOffsetColor(0, Theme.getColor(Theme.key_chats_pinnedOverlay, resourcesProvider), archiveBackgroundProgress, 1.0f));
+4361:                     Theme.dialogs_pinnedPaint.setAlpha((int) (Theme.dialogs_pinnedPaint.getAlpha() * (1f - rightFragmentOpenedProgress)));
+4362:                     // canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_pinnedPaint);
+4363:                 } else if (getIsPinned() || drawPinBackground) {
+4364:                     Theme.dialogs_pinnedPaint.setColor(Theme.getColor(Theme.key_chats_pinnedOverlay, resourcesProvider));
+4365:                     Theme.dialogs_pinnedPaint.setAlpha((int) (Theme.dialogs_pinnedPaint.getAlpha() * (1f - rightFragmentOpenedProgress)));
+4366:                     // canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_pinnedPaint);
+4367:                 }
+4368:                 canvas.restore();
+4369:             }
+4370: 
+4371:             if (translationX != 0) {
+4372:                 if (cornerProgress < 1.0f) {
+4373:                     cornerProgress += 16f / 150.0f;
+4374:                     if (cornerProgress > 1.0f) {
+4375:                         cornerProgress = 1.0f;
+4376:                     }
+4377:                     needInvalidate = true;
+4378:                 }
+4379:             } else if (cornerProgress > 0.0f) {
+4380:                 cornerProgress -= 16f / 150.0f;
+
+======================================================================
+DialogCell: cornersRadius / drawPinBackground / tile
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:658: private boolean drawPinBackground;
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:1384: drawPinBackground = false;
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:1424: drawPinBackground = true;
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:2297: ExteraConfig.getHideReactionsInGroups() && !ChatObject.isChannelAndNotMegaGroup(chat) && chat != null ||
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:2341: drawPinBackground = true;
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:2415: drawPinBackground = true;
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4305: float cornersRadius = dp(8) * cornerProgress;
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4309: canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_tabletSeletedPaint);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4318: } else if (getIsPinned() || drawPinBackground) {
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4353: canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_pinnedPaint);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4356: canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_tabletSeletedPaint);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4362: // canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_pinnedPaint);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4363: } else if (getIsPinned() || drawPinBackground) {
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4366: // canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_pinnedPaint);
+
+======================================================================
+DialogsActivity: список, скругления, секции
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:388: public DialogsRecyclerView listView;
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:1003: protected void dispatchDraw(Canvas canvas) {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:1008: DialogsRecyclerView recyclerView = viewPages[0].listView;
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:1139: super.dispatchDraw(canvas);
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:1771: public class DialogsRecyclerView extends BlurredRecyclerView implements StoriesListPlaceProvider.ClippedView {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:1794: public DialogsRecyclerView(Context context, ViewPage page) {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:1875: protected void dispatchDraw(Canvas canvas) {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:2055: super.dispatchDraw(canvas);
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:3333: private static boolean isFirstLoading = false;
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:3336: isFirstLoading = value;
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:4245: viewPage.listView.dispatchDraw(canvas);
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:4270: viewPage.listView = new DialogsRecyclerView(context, viewPage);
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:4883: viewPage.dialogsAdapter.setArchivedPullDrawable(viewPage.pullForegroundDrawable);
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:5032: dialogsHintCell.setBackground(Theme.getSelectorDrawable(false));
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:5124: commentView.shouldDrawBackground = false;
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:5309: public boolean shouldDrawBackground() {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:5659: protected void dispatchDraw(Canvas canvas) {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:7212: if (filterTabsView.isLocked(filterTabsView.getCurrentTabId()) || isFirstLoading) {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:7213: if (isFirstLoading) isFirstLoading = false;
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:7604: && (filterTabsView == null || filterTabsView.getVisibility() != View.VISIBLE || filterTabsView.isFirstTabSelected())
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:7659: } else if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && !tabsAnimationInProgress && !filterTabsView.isAnimatingIndicator() && !startedTracking && !filterTabsView.isFirst
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:12791: arrayList.add(new ThemeDescription(null, 0, null, null, null, null, Theme.key_dialogSearchBackground));
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:12852: SimpleThemeDescription.add(arrayList, dialogsHintCell::updateColors, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhiteBlackText, Theme.key_windowBackgroundWhiteGrayText);
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:13075: return filterTabsView.isFirstTab();
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:13323: protected void dispatchDraw(@NonNull Canvas canvas) {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:13324: super.dispatchDraw(canvas);
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:13938: final DialogsRecyclerView listView = viewPages[0].listView;
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:13964: final boolean isFirstTab = filterTabsView == null || filterTabsView.getTabsCount() < 2 || filterTabsView.getCurrentTabId() == filterTabsView.getFirstTabId();
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:13965: final boolean isLastTab = filterTabsView == null || filterTabsView.getTabsCount() < 2 || filterTabsView.getCurrentTabId() == filterTabsView.getLastTabId();
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:13969: if (forward && hasFolderTabs && isLastTab && !isFirstTab && chatSwipeAction != SwipeGestureSettingsView.SWIPE_GESTURE_FOLDERS && isTouchInsideCurrentDialogsList(ev)) {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:13974: return isLastTab && !isFirstTab;
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:13976: return isFirstTab;
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:14621: if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE && !filterTabsView.isFirstTabSelected()) {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:14911: Theme.setSelectorDrawableColor(dialogsHintCell.getBackground(), Theme.getColor(Theme.key_listSelector), true);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:656: ThemeBind.custom(view, SLOT_SHADOW_BACKGROUND, Theme.key_windowBackgroundGray, null, DialogsAdapter::getShadowBackgroundColor, DialogsAdapter::setShadowBackgroundColor);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1570: if (getParent() instanceof DialogsActivity.DialogsRecyclerView) {
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1571: DialogsActivity.DialogsRecyclerView dialogsRecyclerView = (DialogsActivity.DialogsRecyclerView) getParent();
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1572: height -= dialogsRecyclerView.additionalPadding;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1584: if (getParent() instanceof DialogsActivity.DialogsRecyclerView) {
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1585: DialogsActivity.DialogsRecyclerView dialogsRecyclerView = (DialogsActivity.DialogsRecyclerView) getParent();
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1586: height -= dialogsRecyclerView.additionalPadding;
+
+======================================================================
+DialogsAdapter: pinned / getItemViewType / onBindViewHolder
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:290: private boolean pinned;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:370: pinned = filter != null && filter.pinnedDialogs.indexOfKey(dialog.id) >= 0;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:372: pinned = dialog.pinned;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:429: pinned == itemInternal.pinned;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:641: int viewType = holder.getItemViewType();
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:929: public void onBindViewHolder(RecyclerView.ViewHolder holder, int i) {
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:930: switch (holder.getItemViewType()) {
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:940: cell.fullSeparator = false; // nextDialog != null && !nextDialog.pinned;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:942: cell.setDialog(customDialog);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:953: cell.setDialog(-chat.id, null, 0, false, false);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:958: cell.setDialog(user.id, null, 0, false, false);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1034: cell.fullSeparator = false; // dialog.pinned && nextDialog != null && !nextDialog.pinned;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1061: cell.setDialog(dialog, dialogsType, folderId);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1250: public int getItemViewType(int i) {
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1262: int idx1 = filter.pinnedDialogs.get(fromDialog.id);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1263: int idx2 = filter.pinnedDialogs.get(toDialog.id);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1264: filter.pinnedDialogs.put(fromDialog.id, idx2);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1265: filter.pinnedDialogs.put(toDialog.id, idx1);
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1267: int oldNum = fromDialog.pinnedNum;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1268: fromDialog.pinnedNum = toDialog.pinnedNum;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1269: toDialog.pinnedNum = oldNum;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1704: final long pinnedDialogId = parentFragment.replyChannelDirect != 0 ? parentFragment.replyChannelDirect : parentFragment.replyMessageAuthor;
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1708: if (array.get(i).id == pinnedDialogId) {
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java:1715: foundDialog.id = pinnedDialogId;
+
+======================================================================
+Файлы Dialogs*/exteragram dialogs
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java (15086 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Stories/DialogStoriesCell.java (2377 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogsRequestedEmptyCell.java (182 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogsHintCell.java (217 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogsEmptyCell.java (343 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java (2624 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java (1877 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsActivityTopPanelLayout.java (196 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsActivityTopBubblesFadeView.java (63 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsActivityStatusLayout.java (84 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsItemAnimator.java (752 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsChannelsAdapter.java (415 lines)
+./TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsBotsAdapter.java (599 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java (353 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/speech/ui/RecognitionModelDialogs.java (170 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/appearance/components/ChatListPreviewCell.java (161 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/YandexLoginDialog.java (181 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ai/ui/OnDeviceModelDialogs.java (77 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/components/QuickTilesMenu.java (998 lines)
+
+======================================================================
+ExteraConfig/Appearance: настройки про список чатов / плитки / обводку / размытие
+======================================================================
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:218: var disableNumberRounding by BooleanPref(false)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:251: var singleCornerRadius by BooleanPref(false)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:258: var hideDialogsSearchBar by BooleanPref(false)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:266: var sectionRadius by FloatPref(DEFAULT_SECTION_RADIUS_DP.toFloat())
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:267: private var sectionsSeparatedHeadersPreference by BooleanPref(true, "sectionsSeparatedHeaders")
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:290: var playerRhythmBackground by BooleanPref(true)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:307: var glassOutlineStyle by EnumPref(GlassOutlineStyle.GLARE)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:308: var glassMessageMenu by BooleanPref(true)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:309: var glassOutlineColor by IntegerPref(-1)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:310: var glassSheenSide by IntegerPref(2)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:311: var glassSheenWidth by IntegerPref(100)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:312: var headerBlurStyle by EnumPref(HeaderBlurStyle.PROGRESSIVE)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:336: var focusKeptDialogs by StringSetPref(emptySet())
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:337: var textBlurStyle by EnumPref(TextBlurStyle.DOTS)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:338: var motionBlurScroll by BooleanPref(true)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:339: var motionBlurTransitions by BooleanPref(true)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:340: var motionBlurStrength by IntegerPref(1)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:343: var replyBackground by BooleanPref(true)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:412: var hideCameraTile by BooleanPref(false)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:420: var pauseOnMinimizeRound by BooleanPref(false)
+
+======================================================================
+LaunchActivity: onResume / checkAppUpdate / onCreate
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:482: protected void onCreate(Bundle savedInstanceState) {
+./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:810: checkAppUpdate(false);
+./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:3489: checkAppUpdate(true);
+./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:6321: public void checkAppUpdate(boolean force) {
+./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:6322: checkAppUpdate(force, null);
+./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:6325: public void checkAppUpdate(boolean force, Browser.Progress progress) {
+./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:6389: public void checkAppUpdateOld(boolean force, Browser.Progress progress) {
+./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:7466: protected void onResume() {
+./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java:7541: checkAppUpdate(false);
+
+======================================================================
+provider_paths.xml
+======================================================================
+##### ./TMessagesProj/src/main/res/xml/provider_paths.xml
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-path name="media" path="."/>
+    <files-path name="logs" path="/logs/"/>
+    <files-path name="cache" path="/cache/"/>
+    <files-path name="plugins" path="/plugins/"/>
+    <files-path name="temp" path="/temp/"/>
+    <cache-path name="shared_cache" path="."/>
+    <root-path name="external_files" path="/storage/" />
+</paths>
+
+======================================================================
+DialogsActivity: onResume / createView (номера строк)
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:2881: public boolean onFragmentCreate() {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:3371: public View createView(final Context context) {
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:7332: public void onResume() {
