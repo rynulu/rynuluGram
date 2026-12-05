@@ -1,0 +1,1015 @@
+
+======================================================================
+FILES: com/exteragram with Player/Config/Preferences in name
+======================================================================
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt (631 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/backup/PreferencesUtils.java (767 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/pillstack/ui/PillStackPreferencesActivity.kt (292 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/pillstack/core/PillStackConfig.kt (179 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/OtherPreferencesActivity.kt (416 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/MainPreferencesActivity.kt (227 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt (491 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/GeneralPreferencesActivity.kt (314 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/appearance/AppearancePreferencesActivity.kt (475 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/appearance/AppNavigationPreferencesActivity.kt (449 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt (701 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/SwipeActionsPreferencesActivity.kt (124 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/InlineResultsPreferencesActivity.kt (298 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/feed/FeedConfig.kt (355 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerColors.java (379 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerActions.java (549 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/MusicPlayerSheet.java (2882 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerCache.java (34 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerCovers.java (213 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerLauncher.java (50 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/mini/MiniPlayerUiHelper.java (1179 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerControlsView.java (529 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerCoverView.java (969 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerSettingsSheet.java (573 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerQueueView.java (694 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerQueueCell.java (677 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerDimens.java (25 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ai/AiConfig.kt (219 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/ai/ui/activities/AiPreferencesActivity.kt (145 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/debug/DebugConfig.kt (32 lines)
+
+======================================================================
+FILES in player/ and player/mini/
+======================================================================
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerColors.java (379 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerActions.java (549 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/MusicPlayerSheet.java (2882 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/TrackQuery.java (89 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerCache.java (34 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/CoverColorsWait.java (69 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/AudioInfoCache.java (103 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/CoverDecoder.java (57 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/TrackQuality.java (217 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/CoverColorExtractor.java (320 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerCovers.java (213 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/PlayerLauncher.java (50 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/motion/MotionCoverMatcher.java (199 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/motion/ArtworkRepository.java (166 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/motion/CanvasRepository.java (77 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/motion/SpotifyAuth.java (198 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/motion/SpotifyCanvasRepository.java (472 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/motion/MotionCoverRepository.java (495 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/motion/CanvasSource.java (214 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/motion/YandexCanvasRepository.java (338 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/mini/MiniPlayerUiHelper.java (1179 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/rhythm/RhythmAnalyzer.java (869 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/rhythm/RhythmTap.java (281 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerControlsView.java (529 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/WavySeekBar.java (581 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/CanvasBackground.java (292 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerCoverView.java (969 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerSettingsSheet.java (573 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/RhythmBackground.java (493 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerQueueView.java (694 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/SpeedTextDrawable.java (110 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/ExpressiveStateDrawable.java (434 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/LyricsView.java (1026 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerQueueCell.java (677 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerDimens.java (25 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/SpeedPitchMenuItem.java (56 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/YandexLoginDialog.java (181 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/lyrics/TtmlLyricsReader.java (309 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/lyrics/LyricsSources.java (566 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/lyrics/LyricsProvider.java (53 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/lyrics/Lyrics.java (608 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/lyrics/VorbisComments.java (184 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/lyrics/LrclibWordFile.java (314 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/lyrics/LyricsRepository.java (746 lines)
+
+======================================================================
+ExteraConfig: head and 3 sample boolean settings
+======================================================================
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt
+/*
+
+ This is the source code of exteraGram for Android.
+
+ We do not and cannot prevent the use of our code,
+ but be respectful and credit the original author.
+
+ Copyright @exteraGram, 2022-2026
+
+ Licensed under the GNU GPL v. 3 or later, with the additional terms
+ in ADDITIONAL_TERMS.md at the root of the repository.
+
+*/
+
+@file:JvmName("ExteraConfig")
+
+package com.exteragram.messenger
+
+import android.app.Activity
+import android.content.SharedPreferences
+import android.util.Pair
+import androidx.core.content.edit
+import com.exteragram.messenger.backup.PreferencesUtils
+import com.exteragram.messenger.backup.PreferencesUtils.BackupItem
+import com.exteragram.messenger.TabIconsMode.TITLES_ONLY
+import com.exteragram.messenger.config.BooleanPref
+import com.exteragram.messenger.config.EnumPref
+import com.exteragram.messenger.config.FloatPref
+import com.exteragram.messenger.config.IntegerPref
+import com.exteragram.messenger.config.LongPref
+import com.exteragram.messenger.config.NullableStringPref
+import com.exteragram.messenger.config.PrefEnum
+import com.exteragram.messenger.config.SHOW
+import com.exteragram.messenger.config.SanitizedIntegerPref
+import com.exteragram.messenger.config.StringPref
+import com.exteragram.messenger.config.StringSetPref
+import com.exteragram.messenger.config.allDelegates
+import com.exteragram.messenger.config.registeredKeys
+import com.exteragram.messenger.config.setMode
+import com.exteragram.messenger.drawer.loadMainMenuLayout
+import com.exteragram.messenger.export.ExportSettings
+import com.exteragram.messenger.icons.loadIconPacksLayout
+import com.exteragram.messenger.plugins.PluginsController
+import com.exteragram.messenger.translator.TranslatorUtils
+import com.exteragram.messenger.utils.chats.DoubleTapUtils
+import com.exteragram.messenger.utils.network.RemoteUtils
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import org.telegram.messenger.AndroidUtilities.dp
+import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.BuildVars
+import org.telegram.messenger.FileLog
+import org.telegram.messenger.SharedConfig
+import org.telegram.ui.web.SearchEngine
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
+
+val GSON: Gson = Gson()
+
+const val PLACEHOLDERS = "exteraGramPlaceholders"
+
+private const val DEFAULT_BOT_ID = 8083294286L
+private const val DEFAULT_BOT_NAME = "exteraAuthBot"
+private const val DEFAULT_SECTION_RADIUS_DP = 20
+const val SECTION_RADIUS_MAX_DP = 28
+
+enum class CameraType(override val prefId: Int) : PrefEnum {
+    CAMERA_1(0),
+    CAMERA_2(1),
+    CAMERA_X(2)
+}
+
+enum class IconPackType(override val prefId: Int) : PrefEnum {
+    DEFAULT(0),
+    SOLAR(1),
+    REMIX(2)
+}
+
+enum class TabIconsMode(override val prefId: Int) : PrefEnum {
+    ICONS_AND_TITLES(0),
+    TITLES_ONLY(1),
+    ICONS_ONLY(2)
+}
+
+enum class TabCounterMode(override val prefId: Int) : PrefEnum {
+    ALL(0),
+    UNMUTED(1),
+    HIDDEN(2)
+}
+
+enum class DividerStyle(override val prefId: Int) : PrefEnum {
+    HIDDEN(0),
+    LINE(1),
+    SEGMENTS(2)
+}
+
+enum class AvatarCornerType {
+    DEFAULT,
+    FORUM,
+    COMMUNITY
+}
+
+enum class GlassOutlineStyle(override val prefId: Int) : PrefEnum {
+    GLARE(0),
+    SOLID(1),
+    HIDDEN(2)
+}
+
+enum class HeaderBlurStyle(override val prefId: Int) : PrefEnum {
+    DEFAULT(0),
+    PROGRESSIVE(1),
+    FADE(2)
+}
+
+enum class TransitionAnimation(override val prefId: Int) : PrefEnum {
+    DEFAULT(0),
+    AOSP(1),
+    SPRING(2)
+}
+}
+
+enum class TextBlurStyle(override val prefId: Int) : PrefEnum {
+    DOTS(0),
+    MOSAIC(1),
+    SOFT(2),
+    LINES(3)
+}
+--
+var focusSnoozeUntil by LongPref(0L)
+var focusKeptDialogs by StringSetPref(emptySet())
+var textBlurStyle by EnumPref(TextBlurStyle.DOTS)
+var motionBlurScroll by BooleanPref(true)
+var motionBlurTransitions by BooleanPref(true)
+var motionBlurStrength by IntegerPref(1)
+var replyColors by BooleanPref(true)
+var replyEmoji by BooleanPref(true)
+--
+
+======================================================================
+MiniPlayerUiHelper (head 200 lines)
+======================================================================
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/mini/MiniPlayerUiHelper.java
+/*
+
+ This is the source code of exteraGram for Android.
+
+ We do not and cannot prevent the use of our code,
+ but be respectful and credit the original author.
+
+ Copyright @exteraGram, 2022-2026
+
+ Licensed under the GNU GPL v. 3 or later, with the additional terms
+ in ADDITIONAL_TERMS.md at the root of the repository.
+
+*/
+
+package com.exteragram.messenger.player.mini;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.AndroidUtilities.dpf2;
+import static org.telegram.messenger.LocaleController.getString;
+
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.Path;
+import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
+import android.os.SystemClock;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.VelocityTracker;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewConfiguration;
+import android.view.ViewParent;
+import android.view.animation.AnimationUtils;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
+import androidx.dynamicanimation.animation.SpringAnimation;
+
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.player.CoverColorExtractor;
+import com.exteragram.messenger.player.CoverColorsWait;
+import com.exteragram.messenger.player.PlayerColors;
+import com.exteragram.messenger.player.PlayerCovers;
+import com.exteragram.messenger.player.ui.ExpressiveStateDrawable;
+import com.exteragram.messenger.utils.ui.material.ColorTones;
+import com.exteragram.messenger.utils.ui.material.Material3Tokens;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ImageReceiver;
+import org.telegram.messenger.MediaController;
+import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.R;
+import org.telegram.messenger.Utilities;
+import org.telegram.tgnet.TLObject;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.AnimatedLinearLayout;
+import org.telegram.ui.Components.AudioPlayerAlert;
+import org.telegram.ui.Components.AvatarDrawable;
+import org.telegram.ui.Components.ChatActivityTopPanelLayout;
+import org.telegram.ui.Components.CubicBezierInterpolator;
+import org.telegram.ui.Components.DialogsActivityTopPanelLayout;
+import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Components.PlayPauseDrawable;
+import org.telegram.ui.Components.RLottieImageView;
+
+import java.util.function.Predicate;
+
+public class MiniPlayerUiHelper implements NotificationCenter.NotificationCenterDelegate {
+
+    public static final int HEIGHT_DP = 48;
+
+    public static final int PADDING_DP = 6;
+    public static final int BUTTON_SIZE_DP = 36;
+    private static final int COVER_SIZE_DP = 36;
+    private static final float SWAP_SCALE = 0.2f;
+    private static final float SWAP_FADE_OUT = 0.5f;
+    private static final float SWAP_FADE_IN_DELAY = 0.15f;
+    private static final int TEXT_LEFT_DP = PADDING_DP + COVER_SIZE_DP + 8;
+    private static final int TEXT_RIGHT_DP = PADDING_DP + BUTTON_SIZE_DP * 3 + 8;
+    private static final int TITLE_TOP_DP = 6;
+    private static final int SUBTITLE_TOP_DP = 24;
+    private static final int CHAT_CAPSULE_RADIUS_DP = 18;
+    private static final int SKIP_ICON_DP = 16;
+    private static final int PLAY_ICON_DP = 14;
+    private static final int PLACEHOLDER_ICON_DP = 20;
+    public static final float RING_RADIUS_DP = 15f;
+    private static final float RING_STROKE_DP = 2.5f;
+    private static final float RING_GAP_DP = 2f;
+    private static final float RING_TRACK_ALPHA = 0.3f;
+    private static final float WAVE_AMPLITUDE_DP = 1f;
+    private static final float WAVE_LENGTH_DP = 11f;
+    private static final float WAVE_SPEED_DP = 7f;
+    private static final float WAVE_STEP_DP = 1f;
+    private static final float WAVE_RAMP = 0.1f;
+    private static final long WAVE_MIN_FRAME_GAP_MS = 10;
+    private static final float SWIPE_CLOSE_DRAG_DP = 40f;
+    private static final float SWIPE_RESISTANCE = 3f;
+    private static final float SWIPE_MAX_SHRINK = 0.3f;
+    private static final float SWIPE_FADE = 0.35f;
+    private static final float SWIPE_FLING_DP = 500f;
+    private static final float SWIPE_DIRECTION_RATIO = 1.2f;
+    private static final float RESET_THRESHOLD = 0.02f;
+    private static final float RESET_MIN_DROP = 0.05f;
+    private static final long RESET_DURATION_MS = 400;
+    private static final int LONG_TRACK_SECONDS = 10 * 60;
+    private static final float SURFACE_TINT_LIGHT = 0.08f;
+    private static final float SURFACE_TINT_DARK = 0.12f;
+    private static final float SURFACE_RIPPLE_ALPHA = 0.16f;
+    private static final long SURFACE_TINT_DURATION = 250;
+
+    private final FrameLayout host;
+    private final Theme.ResourcesProvider resourcesProvider;
+    private Runnable onColorsChanged;
+
+    private final CoverView coverView;
+    private final AudioPlayerAlert.ClippingTextViewSwitcher titleView;
+    private final AudioPlayerAlert.ClippingTextViewSwitcher subtitleView;
+    private final RLottieImageView prevButton;
+    private final ImageView playButton;
+    private final PlayPauseDrawable playPauseDrawable;
+    private final FrameLayout nextButton;
+    private final RLottieImageView nextIcon;
+    private final ImageView closeIcon;
+    private final ExpressiveStateDrawable prevBackground;
+    private final ExpressiveStateDrawable playBackground;
+    private final ExpressiveStateDrawable nextBackground;
+    private final ExpressiveStateDrawable silentBackground;
+    private final ExpressiveStateDrawable speedBackground;
+    private final SpringAnimation closeSpring;
+    private final SpringAnimation waveSpring;
+    private final SpringAnimation swipeSpring;
+    private final SpringAnimation collapseSpring;
+    private float swipeCollapse;
+    private float collapseFrom;
+    private final int touchSlop;
+    private VelocityTracker swipeVelocity;
+    private float swipeDownX;
+    private float swipeDownY;
+    private float swipeStartOffset;
+    private float swipeOffset;
+    private boolean swipeTracking;
+    private boolean swipeDragging;
+    private boolean swipeClosing;
+    private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path wavePath = new Path();
+    private final RectF ringRect = new RectF();
+    private float waveFactor;
+    private float wavePhase;
+    private long lastWaveFrame;
+    private float lastProgress;
+    private float displayedProgress;
+    private float previousTarget;
+    private float resetFrom;
+    private long resetStart;
+    private boolean playing;
+
+    private View speedButton;
+    private View silentButton;
+    private ImageView silentImage;
+    private LegacyState speedLegacy;
+    private LegacyState silentLegacy;
+    private ColorFilter silentLegacyFilter;
+    private View surfaceView;
+    private View selectorView;
+    private ValueAnimator surfaceAnimator;
+    private int surfaceColor;
+    private int surfaceTarget;
+    private boolean coverTinted;
+
+    private boolean active;
+    private MessageObject boundMessage;
+    private boolean voice;
+    private boolean closeMode;
+    private float closeProgress;
+
+    private final CoverColorsWait accentWait = new CoverColorsWait(ExteraConfig::getPlayerMiniCoverColors, this::updateColors);
+    private int accentColor;
+    private int closeColor;
+    private int titleColor;
+    private int subtitleColor;
+    private int placeholderColor;
+    private int ringTrackColor;
+    private boolean darkSurface;
+    private NotificationCenter.ObserversGroup colorObservers;
+
+======================================================================
+Settings screens that mention player / text blur
+======================================================================
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/appearance/AppearancePreferencesActivity.kt (475 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/chats/ChatsPreferencesActivity.kt (701 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerSettingsSheet.java (573 lines)
+
+======================================================================
+Settings file for player (full, up to 600 lines)
+======================================================================
+./TMessagesProj/src/main/java/com/exteragram/messenger/player/ui/PlayerSettingsSheet.java
+/*
+
+ This is the source code of exteraGram for Android.
+
+ We do not and cannot prevent the use of our code,
+ but be respectful and credit the original author.
+
+ Copyright @exteraGram, 2022-2026
+
+ Licensed under the GNU GPL v. 3 or later, with the additional terms
+ in ADDITIONAL_TERMS.md at the root of the repository.
+
+*/
+
+package com.exteragram.messenger.player.ui;
+
+import static org.telegram.messenger.AndroidUtilities.dp;
+import static org.telegram.messenger.LocaleController.getString;
+
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
+import android.view.View;
+
+import androidx.recyclerview.widget.DefaultItemAnimator;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.player.lyrics.LyricsProvider;
+import com.exteragram.messenger.player.motion.CanvasRepository;
+import com.exteragram.messenger.player.motion.SpotifyAuth;
+import com.exteragram.messenger.player.motion.SpotifyCanvasRepository;
+import com.exteragram.messenger.player.motion.YandexCanvasRepository;
+
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.BotWebViewVibrationEffect;
+import org.telegram.messenger.R;
+import org.telegram.ui.ActionBar.AlertDialog;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.TextCheckCell;
+import org.telegram.ui.Components.BottomSheetWithRecyclerListView;
+import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.Components.CubicBezierInterpolator;
+import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.Components.UItem;
+import org.telegram.ui.Components.UniversalAdapter;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+
+public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
+
+    public interface Delegate {
+        default void onCoverColorsChanged() {
+        }
+
+        default void onMotionCoversChanged() {
+        }
+
+        default void onCanvasChanged() {
+        }
+
+        default void onRhythmBackgroundChanged() {
+        }
+
+        default void onLyricsOnlineChanged() {
+        }
+
+        default void onLyricsProvidersChanged() {
+        }
+
+        default void onLyricsProgressChanged() {
+        }
+
+        default void onLyricsSubtitleChanged() {
+        }
+    }
+
+    private static final int ID_COVER_COLORS = 1;
+    private static final int ID_MOTION_COVERS = 2;
+    private static final int ID_LYRICS_ONLINE = 3;
+    private static final int ID_RHYTHM_BACKGROUND = 5;
+    private static final int ID_COVER_COLORS_FULL = 6;
+    private static final int ID_COVER_COLORS_MINI = 7;
+    private static final int ID_PARTICLES = 8;
+    private static final int ID_LYRICS_PROGRESS = 9;
+    private static final int ID_SPOTIFY_CANVAS = 10;
+    private static final int ID_SPOTIFY_LOGOUT = 11;
+    private static final int ID_LYRICS_SUBTITLE = 12;
+    private static final int ID_LYRICS_PROVIDER = 100;
+    private static final int ID_YANDEX_CANVAS = 13;
+    private static final int ID_YANDEX_LOGOUT = 14;
+    private static final long EXPAND_DURATION_MS = 350;
+    private static final long COLORS_DURATION_MS = 350;
+
+    private final Delegate delegate;
+    private final SwitchingResourcesProvider colors;
+    private final Paint snapshotPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private UniversalAdapter adapter;
+    private boolean coverColorsExpanded;
+    private boolean lyricsProvidersExpanded;
+    private boolean spotifyLoginPending;
+    private Bitmap snapshot;
+    private int snapshotTop;
+    private boolean capturing;
+    private ValueAnimator snapshotAnimator;
+
+    public PlayerSettingsSheet(Context context, BaseFragment fragment, Theme.ResourcesProvider resourcesProvider, Delegate delegate) {
+        this(context, fragment, new SwitchingResourcesProvider(resourcesProvider), delegate);
+    }
+
+    private PlayerSettingsSheet(Context context, BaseFragment fragment, SwitchingResourcesProvider colors, Delegate delegate) {
+        super(context, fragment, false, false, false, false, ActionBarType.SLIDING, colors);
+        this.colors = colors;
+        this.delegate = delegate;
+        takeTranslationIntoAccount = true;
+        occupyNavigationBar = true;
+        applyColors();
+        recyclerListView.setPadding(backgroundPaddingLeft, 0, backgroundPaddingLeft, dp(12) + AndroidUtilities.navigationBarHeight);
+        recyclerListView.setClipToPadding(false);
+        final DefaultItemAnimator itemAnimator = new DefaultItemAnimator() {
+            @Override
+            protected void onMoveAnimationUpdate(RecyclerView.ViewHolder holder) {
+                super.onMoveAnimationUpdate(holder);
+                containerView.invalidate();
+            }
+        };
+        itemAnimator.setSupportsChangeAnimations(false);
+        itemAnimator.setDelayAnimations(false);
+        itemAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
+        itemAnimator.setDurations(EXPAND_DURATION_MS);
+        recyclerListView.setItemAnimator(itemAnimator);
+        recyclerListView.setSections();
+        recyclerListView.setOnItemClickListener((view, position) -> {
+            final UItem item = adapter.getItem(position - 1);
+            if (item != null) {
+                onItemClick(item, view);
+            }
+        });
+        adapter.update(false);
+    }
+
+    public void updateColors(Theme.ResourcesProvider provider) {
+        if (colors.current == provider) {
+            return;
+        }
+        captureSnapshot();
+        colors.current = provider;
+        applyColors();
+        final LinearLayoutManager layoutManager = (LinearLayoutManager) recyclerListView.getLayoutManager();
+        final int position = layoutManager != null ? layoutManager.findFirstVisibleItemPosition() : RecyclerView.NO_POSITION;
+        final View first = position != RecyclerView.NO_POSITION ? layoutManager.findViewByPosition(position) : null;
+        final int offset = first != null ? first.getTop() - recyclerListView.getPaddingTop() : 0;
+        resetAdapter(getContext());
+        if (first != null) {
+            layoutManager.scrollToPositionWithOffset(position, offset);
+        }
+        fadeSnapshot();
+    }
+
+    private void applyColors() {
+        final int background = getThemedColor(Theme.key_windowBackgroundGray);
+        setBackgroundColor(background);
+        fixNavigationBar(background);
+        recyclerListView.setSelectorDrawableColor(getThemedColor(Theme.key_settings_listSelector));
+        if (actionBar != null) {
+            actionBar.setBackgroundColor(getThemedColor(Theme.key_dialogBackground));
+            actionBar.setTitleColor(getThemedColor(Theme.key_windowBackgroundWhiteBlackText));
+            actionBar.setItemsBackgroundColor(getThemedColor(Theme.key_actionBarActionModeDefaultSelector), false);
+            actionBar.setItemsColor(getThemedColor(Theme.key_actionBarActionModeDefaultIcon), false);
+        }
+        containerView.invalidate();
+    }
+
+    private void captureSnapshot() {
+        final int width = containerView.getWidth();
+        final int top = Math.max(0, shadowDrawable.getBounds().top);
+        final int height = containerView.getHeight() - top;
+        if (!containerView.isAttachedToWindow() || width <= 0 || height <= 0) {
+            return;
+        }
+        final Bitmap bitmap;
+        try {
+            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        } catch (OutOfMemoryError e) {
+            return;
+        }
+        final Canvas canvas = new Canvas(bitmap);
+        canvas.translate(0, -top);
+        capturing = true;
+        containerView.draw(canvas);
+        capturing = false;
+        releaseSnapshot();
+        snapshot = bitmap;
+        snapshotTop = top;
+        snapshotPaint.setAlpha(0xFF);
+    }
+
+    private void fadeSnapshot() {
+        if (snapshot == null) {
+            return;
+        }
+        snapshotAnimator = ValueAnimator.ofFloat(1f, 0f);
+        snapshotAnimator.setDuration(COLORS_DURATION_MS);
+        snapshotAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
+        snapshotAnimator.addUpdateListener(a -> {
+            snapshotPaint.setAlpha((int) (0xFF * (float) a.getAnimatedValue()));
+            containerView.invalidate();
+        });
+        snapshotAnimator.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                if (snapshotAnimator == animation) {
+                    snapshotAnimator = null;
+                    releaseSnapshot();
+                }
+            }
+        });
+        snapshotAnimator.start();
+    }
+
+    private void releaseSnapshot() {
+        if (snapshotAnimator != null) {
+            final ValueAnimator animator = snapshotAnimator;
+            snapshotAnimator = null;
+            animator.cancel();
+        }
+        if (snapshot != null) {
+            snapshot.recycle();
+            snapshot = null;
+            containerView.invalidate();
+        }
+    }
+
+    @Override
+    protected void postDrawInternal(Canvas canvas, View parentView) {
+        if (snapshot != null && !capturing && parentView == containerView) {
+            canvas.drawBitmap(snapshot, 0, snapshotTop, snapshotPaint);
+        }
+        super.postDrawInternal(canvas, parentView);
+    }
+
+    @Override
+    public void dismissInternal() {
+        super.dismissInternal();
+        releaseSnapshot();
+        if (spotifyLoginPending) {
+            spotifyLoginPending = false;
+            SpotifyAuth.cancel();
+        }
+    }
+
+    @Override
+    protected CharSequence getTitle() {
+        return getString(R.string.PlayerSettings);
+    }
+
+    @Override
+    protected RecyclerListView.SelectionAdapter createAdapter(RecyclerListView listView) {
+        adapter = new UniversalAdapter(listView, getContext(), currentAccount, 0, true, this::fillItems, resourcesProvider);
+        adapter.setApplyBackground(false);
+        return adapter;
+    }
+
+    private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        if (delegate == null) {
+            return;
+        }
+        items.add(UItem.asShadow(null));
+        items.add(UItem.asHeader(getString(R.string.Appearance)));
+        final boolean full = ExteraConfig.getPlayerCoverColors();
+        final boolean mini = ExteraConfig.getPlayerMiniCoverColors();
+        final int enabled = (full ? 1 : 0) + (mini ? 1 : 0);
+        items.add(UItem.asExteraExpandableSwitch(ID_COVER_COLORS, getString(R.string.PlayerCoverColors), enabled + "/2", v -> setCoverColors(enabled == 0, enabled == 0))
+                .setChecked(enabled > 0)
+                .setCollapsed(!coverColorsExpanded));
+        if (coverColorsExpanded) {
+            items.add(UItem.asRoundCheckbox(ID_COVER_COLORS_FULL, getString(R.string.PlayerCoverColorsFull)).setChecked(full).pad());
+            items.add(UItem.asRoundCheckbox(ID_COVER_COLORS_MINI, getString(R.string.PlayerCoverColorsMini)).setChecked(mini).pad());
+        }
+        items.add(UItem.asCheck(ID_RHYTHM_BACKGROUND, getString(R.string.PlayerRhythmBackground), getString(R.string.PlayerRhythmBackgroundInfo), true).setChecked(ExteraConfig.getPlayerRhythmBackground()));
+        items.add(UItem.asCheck(ID_PARTICLES, getString(R.string.PlayerParticles), getString(R.string.PlayerParticlesInfo), true).setChecked(ExteraConfig.getPlayerParticles()));
+        items.add(UItem.asCheck(ID_MOTION_COVERS, getString(R.string.PlayerMotionCovers), getString(R.string.PlayerMotionCoversEnabled), true).setChecked(ExteraConfig.getPlayerMotionCovers()));
+        if (CanvasRepository.isSupported()) {
+            final boolean spotifyLoggedIn = SpotifyCanvasRepository.isLoggedIn();
+            items.add(UItem.asCheck(ID_SPOTIFY_CANVAS, getString(R.string.PlayerSpotifyCanvas), getString(R.string.PlayerSpotifyCanvasInfo), true).setChecked(spotifyLoggedIn && ExteraConfig.getPlayerSpotifyCanvas()));
+            if (spotifyLoggedIn) {
+                items.add(UItem.asButton(ID_SPOTIFY_LOGOUT, getString(R.string.PlayerSpotifyLogout)).red());
+            }
+            final boolean yandexLoggedIn = YandexCanvasRepository.isLoggedIn();
+            items.add(UItem.asCheck(ID_YANDEX_CANVAS, getString(R.string.PlayerYandexCanvas), getString(R.string.PlayerYandexCanvasInfo), true).setChecked(yandexLoggedIn && ExteraConfig.getPlayerYandexCanvas()));
+            if (yandexLoggedIn) {
+                items.add(UItem.asButton(ID_YANDEX_LOGOUT, getString(R.string.PlayerYandexLogout)).red());
+            }
+        }
+        items.add(UItem.asShadow(null));
+        items.add(UItem.asHeader(getString(R.string.PlayerLyrics)));
+        final LyricsProvider[] providers = LyricsProvider.values();
+        final Set<String> enabledProviders = ExteraConfig.getLyricsProviders();
+        int enabledCount = 0;
+        for (LyricsProvider provider : providers) {
+            if (enabledProviders.contains(provider.id)) {
+                enabledCount++;
+            }
+        }
+        items.add(UItem.asExteraExpandableSwitch(ID_LYRICS_ONLINE, getString(R.string.PlayerLyricsOnline), enabledCount + "/" + providers.length, v -> setLyricsOnline(!ExteraConfig.getLyricsOnline()))
+                .setChecked(ExteraConfig.getLyricsOnline())
+                .setCollapsed(!lyricsProvidersExpanded));
+        if (lyricsProvidersExpanded) {
+            for (LyricsProvider provider : providers) {
+                items.add(UItem.asRoundCheckbox(ID_LYRICS_PROVIDER + provider.ordinal(), provider.title).setChecked(enabledProviders.contains(provider.id)).pad());
+            }
+        }
+        items.add(UItem.asShadow(getString(R.string.PlayerLyricsOnlineInfo)));
+        items.add(UItem.asHeader(getString(R.string.PlayerLyricsProgress)));
+        items.add(UItem.asSlideView(ID_LYRICS_PROGRESS, new String[]{
+                getString(R.string.BlurOff),
+                getString(R.string.PlayerLyricsProgressHorizontal),
+                getString(R.string.PlayerLyricsProgressVertical)
+        }, ExteraConfig.getLyricsProgress(), index -> {
+            ExteraConfig.setLyricsProgress(index);
+            delegate.onLyricsProgressChanged();
+        }));
+        items.add(UItem.asShadow(getString(R.string.PlayerLyricsProgressInfo)));
+        items.add(UItem.asHeader(getString(R.string.PlayerLyricsSubtitle)));
+        items.add(UItem.asSlideView(ID_LYRICS_SUBTITLE, new String[]{
+                getString(R.string.BlurOff),
+                getString(R.string.PlayerLyricsSubtitleTranslation),
+                getString(R.string.PlayerLyricsSubtitleRomanization)
+        }, ExteraConfig.getLyricsSubtitle(), index -> {
+            ExteraConfig.setLyricsSubtitle(index);
+            delegate.onLyricsSubtitleChanged();
+        }));
+        items.add(UItem.asShadow(getString(R.string.PlayerLyricsSubtitleInfo)));
+    }
+
+    private void onItemClick(UItem item, View view) {
+        switch (item.id) {
+            case ID_COVER_COLORS:
+                coverColorsExpanded = !coverColorsExpanded;
+                adapter.update(true);
+                break;
+            case ID_COVER_COLORS_FULL:
+                setCoverColors(!ExteraConfig.getPlayerCoverColors(), ExteraConfig.getPlayerMiniCoverColors());
+                break;
+            case ID_COVER_COLORS_MINI:
+                setCoverColors(ExteraConfig.getPlayerCoverColors(), !ExteraConfig.getPlayerMiniCoverColors());
+                break;
+            case ID_MOTION_COVERS: {
+                final boolean enabled = !ExteraConfig.getPlayerMotionCovers();
+                ExteraConfig.setPlayerMotionCovers(enabled);
+                setChecked(view, enabled);
+                delegate.onMotionCoversChanged();
+                break;
+            }
+            case ID_SPOTIFY_CANVAS: {
+                if (!SpotifyCanvasRepository.isLoggedIn()) {
+                    spotifyLoginPending = true;
+                    SpotifyAuth.login(getContext(), success -> {
+                        spotifyLoginPending = false;
+                        if (isDismissed()) {
+                            if (success) {
+                                ExteraConfig.setPlayerSpotifyCanvas(true);
+                            }
+                        } else if (success) {
+                            setSpotifyCanvas(true);
+                        } else {
+                            BulletinFactory.of(container, resourcesProvider).createErrorBulletin(getString(R.string.PlayerSpotifyLoginFailed)).show();
+                        }
+                    });
+                    break;
+                }
+                setSpotifyCanvas(!ExteraConfig.getPlayerSpotifyCanvas());
+                break;
+            }
+            case ID_SPOTIFY_LOGOUT:
+                new AlertDialog.Builder(getContext(), resourcesProvider)
+                        .setTitle(getString(R.string.PlayerSpotifyLogout))
+                        .setMessage(getString(R.string.PlayerSpotifyLogoutInfo))
+                        .setPositiveButton(getString(R.string.LogOut), (dialog, which) -> {
+                            SpotifyCanvasRepository.logout();
+                            setSpotifyCanvas(false);
+                        })
+                        .setNegativeButton(getString(R.string.Cancel), null)
+                        .makeRed(AlertDialog.BUTTON_POSITIVE)
+                        .show();
+                break;
+            case ID_YANDEX_CANVAS: {
+                if (!YandexCanvasRepository.isLoggedIn()) {
+                    YandexLoginDialog.show(getContext(), resourcesProvider, success -> {
+                        if (isDismissed()) {
+                            if (success) {
+                                ExteraConfig.setPlayerYandexCanvas(true);
+                            }
+                        } else if (success) {
+                            setYandexCanvas(true);
+                        } else {
+                            BulletinFactory.of(container, resourcesProvider).createErrorBulletin(getString(R.string.PlayerYandexLoginFailed)).show();
+                        }
+                    });
+                    break;
+                }
+                setYandexCanvas(!ExteraConfig.getPlayerYandexCanvas());
+                break;
+            }
+            case ID_YANDEX_LOGOUT:
+                new AlertDialog.Builder(getContext(), resourcesProvider)
+                        .setTitle(getString(R.string.PlayerYandexLogout))
+                        .setMessage(getString(R.string.PlayerYandexLogoutInfo))
+                        .setPositiveButton(getString(R.string.LogOut), (dialog, which) -> {
+                            YandexCanvasRepository.logout();
+                            setYandexCanvas(false);
+                        })
+                        .setNegativeButton(getString(R.string.Cancel), null)
+                        .makeRed(AlertDialog.BUTTON_POSITIVE)
+                        .show();
+                break;
+            case ID_RHYTHM_BACKGROUND: {
+                final boolean enabled = !ExteraConfig.getPlayerRhythmBackground();
+                ExteraConfig.setPlayerRhythmBackground(enabled);
+                setChecked(view, enabled);
+                delegate.onRhythmBackgroundChanged();
+                break;
+            }
+            case ID_PARTICLES: {
+                final boolean enabled = !ExteraConfig.getPlayerParticles();
+                ExteraConfig.setPlayerParticles(enabled);
+                setChecked(view, enabled);
+                delegate.onRhythmBackgroundChanged();
+                break;
+            }
+            case ID_LYRICS_ONLINE:
+                lyricsProvidersExpanded = !lyricsProvidersExpanded;
+                adapter.update(true);
+                break;
+            default: {
+                final int index = item.id - ID_LYRICS_PROVIDER;
+                final LyricsProvider[] providers = LyricsProvider.values();
+                if (index >= 0 && index < providers.length) {
+                    toggleLyricsProvider(providers[index], view);
+                }
+                break;
+            }
+        }
+    }
+
+    private void setLyricsOnline(boolean enabled) {
+        ExteraConfig.setLyricsOnline(enabled);
+        adapter.update(true);
+        delegate.onLyricsOnlineChanged();
+    }
+
+    private void toggleLyricsProvider(LyricsProvider provider, View view) {
+        final Set<String> enabled = new HashSet<>(ExteraConfig.getLyricsProviders());
+        if (enabled.contains(provider.id)) {
+            if (enabled.size() <= 1) {
+                AndroidUtilities.shakeViewSpring(view, -3);
+                BotWebViewVibrationEffect.APP_ERROR.vibrate();
+                return;
+            }
+            enabled.remove(provider.id);
+        } else {
+            enabled.add(provider.id);
+        }
+        ExteraConfig.setLyricsProviders(enabled);
+        adapter.update(true);
+        delegate.onLyricsProvidersChanged();
+    }
+
+    private void setCoverColors(boolean full, boolean mini) {
+        ExteraConfig.setPlayerCoverColors(full);
+        ExteraConfig.setPlayerMiniCoverColors(mini);
+        adapter.update(true);
+        delegate.onCoverColorsChanged();
+    }
+
+    private void setSpotifyCanvas(boolean enabled) {
+        ExteraConfig.setPlayerSpotifyCanvas(enabled);
+        adapter.update(true);
+        delegate.onCanvasChanged();
+    }
+
+    private void setYandexCanvas(boolean enabled) {
+        ExteraConfig.setPlayerYandexCanvas(enabled);
+        adapter.update(true);
+        delegate.onCanvasChanged();
+    }
+
+    private static void setChecked(View view, boolean checked) {
+        if (view instanceof TextCheckCell) {
+            ((TextCheckCell) view).setChecked(checked);
+        }
+    }
+
+    private static final class SwitchingResourcesProvider implements Theme.ResourcesProvider {
+
+        Theme.ResourcesProvider current;
+
+        SwitchingResourcesProvider(Theme.ResourcesProvider current) {
+            this.current = current;
+        }
+
+        @Override
+        public int getColor(int key) {
+            return current != null ? current.getColor(key) : Theme.getColor(key);
+        }
+
+        @Override
+        public int getColorOrDefault(int key) {
+            return current != null ? current.getColorOrDefault(key) : Theme.getColor(key);
+        }
+
+        @Override
+        public int getCurrentColor(int key) {
+            return current != null ? current.getCurrentColor(key) : Theme.getColor(key);
+        }
+
+        @Override
+        public void setAnimatedColor(int key, int color) {
+            if (current != null) {
+                current.setAnimatedColor(key, color);
+            }
+        }
+
+        @Override
+        public Drawable getDrawable(String drawableKey) {
+            return current != null ? current.getDrawable(drawableKey) : Theme.getThemeDrawable(drawableKey);
+        }
+
+        @Override
+        public Paint getPaint(String paintKey) {
+            return current != null ? current.getPaint(paintKey) : Theme.getThemePaint(paintKey);
+        }
+
+        @Override
+        public boolean hasGradientService() {
+            return current != null ? current.hasGradientService() : Theme.hasGradientService();
+        }
+
+        @Override
+        public boolean isDark() {
+            return current != null ? current.isDark() : Theme.isCurrentThemeDark();
+        }
+
+        @Override
+        public boolean isMonet() {
+            return current != null ? current.isMonet() : Theme.isCurrentThemeMonet();
+        }
+
+        @Override
+        public void applyServiceShaderMatrix(int w, int h, float translationX, float translationY) {
+            if (current != null) {
+                current.applyServiceShaderMatrix(w, h, translationX, translationY);
+            } else {
+                Theme.applyServiceShaderMatrix(w, h, translationX, translationY);
+            }
+        }
+
+        @Override
+        public ColorFilter getAnimatedEmojiColorFilter() {
+            return current != null ? current.getAnimatedEmojiColorFilter() : Theme.getAnimatedEmojiColorFilter(null);
+        }
+    }
+}
