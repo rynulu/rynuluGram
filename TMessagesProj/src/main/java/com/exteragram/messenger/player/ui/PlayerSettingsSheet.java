@@ -108,6 +108,7 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
     private static final int ID_SLIDE_HAPTIC = 207;
     private static final int ID_SLIDE_COMPACT = 208;
     private static final int ID_SLIDE_AUTO = 209;
+    private static final int ID_SLIDE_BG = 210;
     private static final long EXPAND_DURATION_MS = 350;
     private static final long COLORS_DURATION_MS = 350;
 
@@ -364,6 +365,9 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
             items.add(UItem.asShadow(null));
             items.add(UItem.asHeader("Автосворачивание"));
             items.add(UItem.asSlideView(ID_SLIDE_AUTO, new String[]{"Выкл", "5 с", "10 с", "20 с"}, ExteraConfig.getSlidePlayerAutoCollapse(), index -> ExteraConfig.setSlidePlayerAutoCollapse(index)));
+            items.add(UItem.asShadow(null));
+            items.add(UItem.asHeader("Фон панели"));
+            items.add(UItem.asSlideView(ID_SLIDE_BG, new String[]{"Обычный", "Градиент", "Обложка"}, ExteraConfig.getSlidePlayerBackground(), index -> ExteraConfig.setSlidePlayerBackground(index)));
         }
         items.add(UItem.asShadow(null));
     }

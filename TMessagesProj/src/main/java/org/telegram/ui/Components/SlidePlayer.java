@@ -80,6 +80,17 @@ public final class SlidePlayer {
 
     private FrameLayout rootView;
     private View scrim;
+    private BgView bgView;
+    private int bgMode;
+    private int cachedCoverId;
+
+    private int titleC() {
+        return bgMode != 0 ? 0xFFFFFFFF : color(Theme.key_inappPlayerTitle);
+    }
+
+    private int perfC() {
+        return bgMode != 0 ? 0xB3FFFFFF : color(Theme.key_inappPlayerPerformer);
+    }
     private FrameLayout clipper;
     private FrameLayout card;
     private SeekView seek;
@@ -274,6 +285,16 @@ public final class SlidePlayer {
         }
     }
 
+    private void refreshPlayer() {
+        try {
+            final MessageObject mo = MediaController.getInstance().getPlayingMessageObject();
+            org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(org.telegram.messenger.NotificationCenter.messagePlayingDidStart, mo);
+            org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(org.telegram.messenger.NotificationCenter.messagePlayingPlayStateChanged, MediaController.getInstance().getPlayingMessageObject() != null ? MediaController.getInstance().getPlayingMessageObject().getId() : 0);
+        } catch (Throwable e) {
+            org.telegram.messenger.FileLog.e(e);
+        }
+    }
+
     private void openSettings() {
         if (fragment == null) {
             return;
@@ -281,6 +302,45 @@ public final class SlidePlayer {
         collapseNow();
         try {
             new PlayerSettingsSheet(context, fragment, rp, new PlayerSettingsSheet.Delegate() {
+                @Override
+                public void onCoverColorsChanged() {
+                    refreshPlayer();
+                }
+
+                @Override
+                public void onMotionCoversChanged() {
+                    refreshPlayer();
+                }
+
+                @Override
+                public void onCanvasChanged() {
+                    refreshPlayer();
+                }
+
+                @Override
+                public void onRhythmBackgroundChanged() {
+                    refreshPlayer();
+                }
+
+                @Override
+                public void onLyricsOnlineChanged() {
+                    refreshPlayer();
+                }
+
+                @Override
+                public void onLyricsProvidersChanged() {
+                    refreshPlayer();
+                }
+
+                @Override
+                public void onLyricsProgressChanged() {
+                    refreshPlayer();
+                }
+
+                @Override
+                public void onLyricsSubtitleChanged() {
+                    refreshPlayer();
+                }
             }).show();
         } catch (Throwable e) {
             org.telegram.messenger.FileLog.e(e);
@@ -298,6 +358,8 @@ public final class SlidePlayer {
 
     // ------------------------------------------------------------ состояния
 
+    private static final int OVERLAP = dp(16);
+
     private void attach() {
         if (attached) {
             return;
@@ -309,7 +371,7 @@ public final class SlidePlayer {
         }
         rootView = r;
         cardW = w;
-        cardH = dp(36 + 30 + (ExteraConfig.getSlidePlayerTimes() ? 20 : 0) + (ExteraConfig.getSlidePlayerCompact() ? 56 : 72));
+        cardH = OVERLAP + dp(36 + 30 + (ExteraConfig.getSlidePlayerTimes() ? 20 : 0) + (ExteraConfig.getSlidePlayerCompact() ? 56 : 72));
         build();
 
         final int[] a = new int[2];
@@ -317,14 +379,31 @@ public final class SlidePlayer {
         hostFrame.getLocationInWindow(a);
         r.getLocationInWindow(b);
 
-        scrim = new View(context);
-        scrim.setOnClickListener(v -> animateTo(0f));
-        r.addView(scrim, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-
         final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(cardW, cardH, Gravity.TOP | Gravity.LEFT);
         lp.leftMargin = a[0] - b[0];
-        lp.topMargin = a[1] - b[1] + hostFrame.getHeight() + dp(4);
-        r.addView(clipper, lp);
+        lp.topMargin = a[1] - b[1] + hostFrame.getHeight() - OVERLAP;
+        int idx = r.getChildCount();
+        View anc = hostFrame;
+        while (anc.getParent() instanceof View && anc.getParent() != r) {
+            anc = (View) anc.getParent();
+        }
+        if (anc.getParent() == r) {
+            idx = r.indexOfChild(anc);
+        }
+        r.addView(clipper, idx, lp);
+
+        scrim = new View(context);
+        scrim.setOnTouchListener((v, e) -> {
+            final float limit = clipper.getTop() + clipRect.height();
+            if (e.getY() < limit) {
+                return false;
+            }
+            if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                animateTo(0f);
+            }
+            return true;
+        });
+        r.addView(scrim, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
         attached = true;
         apply(progress);
@@ -372,9 +451,6 @@ public final class SlidePlayer {
         clipper.setClipBounds(clipRect);
         card.setTranslationY(-(1f - p) * cardH);
         card.setAlpha(Math.min(1f, p * 2f));
-        if (scrim != null) {
-            scrim.setBackgroundColor(((int) (0x1A * p)) << 24);
-        }
     }
 
     private void animateTo(final float target) {
@@ -425,18 +501,25 @@ public final class SlidePlayer {
     private void build() {
         clipper = new FrameLayout(context);
         card = new FrameLayout(context);
+        bgMode = ExteraConfig.getSlidePlayerBackground();
 
         final GradientDrawable bg = new GradientDrawable();
         bg.setColor(ColorUtils.setAlphaComponent(color(Theme.key_inappPlayerBackground), 0xFF));
-        bg.setCornerRadius(dp(22));
+        bg.setCornerRadii(new float[]{0, 0, 0, 0, dp(18), dp(18), dp(18), dp(18)});
         card.setBackground(bg);
+        if (bgMode != 0) {
+            bgView = new BgView(context, bgMode);
+            card.addView(bgView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        } else {
+            bgView = null;
+        }
 
-        final int primary = color(Theme.key_inappPlayerTitle);
-        final int secondary = color(Theme.key_inappPlayerPerformer);
+        final int primary = titleC();
+        final int secondary = perfC();
 
         final LinearLayout col = new LinearLayout(context);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(dp(20), dp(14), dp(20), dp(18));
+        col.setPadding(dp(20), dp(14) + OVERLAP, dp(20), dp(18));
 
         seek = new SeekView(context);
         col.addView(seek, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(30)));
@@ -523,6 +606,19 @@ public final class SlidePlayer {
         totalTime.setText(fmt(dur));
         playBtn.setPaused(mc.isMessagePaused());
         repeatBtn.setMode(repeatMode());
+        if (bgView != null) {
+            try {
+                final Object info = invoke(mc, "getAudioInfo");
+                final Object cov = info != MISSING && info != null ? invoke(info, "getCover") : null;
+                final android.graphics.Bitmap bmp = cov instanceof android.graphics.Bitmap ? (android.graphics.Bitmap) cov : null;
+                final int id = bmp != null ? System.identityHashCode(bmp) : 0;
+                if (id != cachedCoverId) {
+                    cachedCoverId = id;
+                    bgView.setCover(bmp);
+                }
+            } catch (Throwable ignore) {
+            }
+        }
     }
 
     private static String fmt(int s) {
@@ -586,7 +682,7 @@ public final class SlidePlayer {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            p.setColor(ColorUtils.setAlphaComponent(color(Theme.key_inappPlayerTitle), 0xA6));
+            p.setColor(ColorUtils.setAlphaComponent(titleC(), 0xA6));
             final float w = dp(32);
             final float h = dp(4);
             final float cx = getWidth() / 2f;
@@ -613,7 +709,7 @@ public final class SlidePlayer {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            final int primary = color(Theme.key_inappPlayerTitle);
+            final int primary = titleC();
             final float left = dp(4);
             final float right = getWidth() - dp(4);
             final float cy = getHeight() / 2f;
@@ -673,7 +769,6 @@ public final class SlidePlayer {
         IconView(Context c, int kind) {
             super(c);
             this.kind = kind;
-            setBackground(Theme.createSelectorDrawable(color(Theme.key_inappPlayerTitle) & 0x19ffffff, 1, dp(kind == K_PLAY ? 30 : 24)));
         }
 
         @Override
@@ -681,6 +776,19 @@ public final class SlidePlayer {
             buzz();
             scheduleAuto();
             return super.performClick();
+        }
+
+        private void drawRes(Canvas canvas, int res, int tint, int sizeDp) {
+            try {
+                final android.graphics.drawable.Drawable d = getContext().getResources().getDrawable(res).mutate();
+                d.setColorFilter(new android.graphics.PorterDuffColorFilter(tint, android.graphics.PorterDuff.Mode.SRC_IN));
+                final int cx = getWidth() / 2;
+                final int cy = getHeight() / 2;
+                final int h = dp(sizeDp) / 2;
+                d.setBounds(cx - h, cy - h, cx + h, cy + h);
+                d.draw(canvas);
+            } catch (Throwable ignore) {
+            }
         }
 
         void setPaused(boolean value) {
@@ -699,7 +807,7 @@ public final class SlidePlayer {
 
         @Override
         protected void onDraw(Canvas canvas) {
-            final int primary = color(Theme.key_inappPlayerTitle);
+            final int primary = titleC();
             final int dim = ColorUtils.setAlphaComponent(primary, 0x80);
             final float cx = getWidth() / 2f;
             final float cy = getHeight() / 2f;
@@ -725,22 +833,10 @@ public final class SlidePlayer {
                     }
                     break;
                 case K_PREV:
-                    r.set(cx - dp(11), cy - dp(9), cx - dp(8), cy + dp(9));
-                    canvas.drawRoundRect(r, dp(1), dp(1), p);
-                    path.moveTo(cx + dp(11), cy - dp(10));
-                    path.lineTo(cx - dp(5), cy);
-                    path.lineTo(cx + dp(11), cy + dp(10));
-                    path.close();
-                    canvas.drawPath(path, p);
+                    drawRes(canvas, org.telegram.messenger.R.drawable.ic_action_previous, primary, 24);
                     break;
                 case K_NEXT:
-                    r.set(cx + dp(8), cy - dp(9), cx + dp(11), cy + dp(9));
-                    canvas.drawRoundRect(r, dp(1), dp(1), p);
-                    path.moveTo(cx - dp(11), cy - dp(10));
-                    path.lineTo(cx + dp(5), cy);
-                    path.lineTo(cx - dp(11), cy + dp(10));
-                    path.close();
-                    canvas.drawPath(path, p);
+                    drawRes(canvas, org.telegram.messenger.R.drawable.ic_action_next, primary, 24);
                     break;
                 case K_MORE:
                     canvas.drawCircle(cx, cy - dp(7), dp(2), p);
@@ -748,25 +844,119 @@ public final class SlidePlayer {
                     canvas.drawCircle(cx, cy + dp(7), dp(2), p);
                     break;
                 default:
-                    final int c = mode == 0 ? dim : primary;
-                    p.setColor(c);
-                    p.setStyle(Paint.Style.STROKE);
-                    p.setStrokeWidth(dp(2));
-                    r.set(cx - dp(11), cy - dp(7), cx + dp(11), cy + dp(7));
-                    canvas.drawRoundRect(r, dp(5), dp(5), p);
-                    p.setStyle(Paint.Style.FILL);
-                    path.moveTo(cx - dp(3), cy - dp(11));
-                    path.lineTo(cx + dp(4), cy - dp(7));
-                    path.lineTo(cx - dp(3), cy - dp(3));
-                    path.close();
-                    canvas.drawPath(path, p);
-                    if (mode == 2) {
-                        p.setTextSize(dp(10));
-                        p.setTextAlign(Paint.Align.CENTER);
-                        canvas.drawText("1", cx, cy + dp(3.5f), p);
-                    }
+                    drawRes(canvas, mode == 2 ? org.telegram.messenger.R.drawable.player_new_repeatone : mode == 1 ? org.telegram.messenger.R.drawable.player_new_repeatall : org.telegram.messenger.R.drawable.player_new_repeat_off, mode == 0 ? dim : primary, 24);
                     break;
             }
+        }
+    }
+
+    private final class BgView extends View {
+        private final int mode;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path clip = new Path();
+        private final Rect src = new Rect();
+        private final Rect dst = new Rect();
+        private android.graphics.Bitmap cover;
+        private int c1;
+        private int c2;
+        private final float[] ph = {0f, 1.7f, 3.1f, 4.4f};
+        private final float[] sp = {0.00055f, 0.00041f, 0.00067f, 0.00049f};
+        private final float[] sx = new float[14];
+        private final float[] sy = new float[14];
+        private final float[] sf = new float[14];
+
+        BgView(Context c, int mode) {
+            super(c);
+            this.mode = mode;
+            final java.util.Random rnd = new java.util.Random(7);
+            for (int i = 0; i < sx.length; i++) {
+                sx[i] = rnd.nextFloat();
+                sy[i] = rnd.nextFloat();
+                sf[i] = 0.5f + rnd.nextFloat() * 1.5f;
+            }
+            setColors(Theme.getColor(Theme.key_windowBackgroundWhiteBlueHeader, rp));
+        }
+
+        private void setColors(int base) {
+            final float[] hsl = new float[3];
+            ColorUtils.colorToHSL(base, hsl);
+            hsl[2] = Math.min(0.38f, hsl[2]);
+            hsl[1] = Math.max(0.45f, hsl[1]);
+            c1 = ColorUtils.HSLToColor(hsl);
+            hsl[0] = (hsl[0] + 45f) % 360f;
+            hsl[2] = Math.max(0.18f, hsl[2] - 0.12f);
+            c2 = ColorUtils.HSLToColor(hsl);
+        }
+
+        void setCover(android.graphics.Bitmap bmp) {
+            cover = bmp;
+            if (bmp != null && !bmp.isRecycled()) {
+                try {
+                    final android.graphics.Bitmap t = android.graphics.Bitmap.createScaledBitmap(bmp, 2, 2, true);
+                    final int a = t.getPixel(0, 0);
+                    final int b = t.getPixel(1, 1);
+                    c1 = ColorUtils.blendARGB(a, 0xFF000000, 0.35f);
+                    c2 = ColorUtils.blendARGB(b, 0xFF000000, 0.45f);
+                } catch (Throwable ignore) {
+                }
+            }
+            invalidate();
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            final int w = getWidth();
+            final int h = getHeight();
+            if (w <= 0 || h <= 0) {
+                return;
+            }
+            clip.reset();
+            final float r = dp(18);
+            clip.addRoundRect(0, 0, w, h, new float[]{0, 0, 0, 0, r, r, r, r}, Path.Direction.CW);
+            canvas.save();
+            canvas.clipPath(clip);
+            if (mode == 2 && cover != null && !cover.isRecycled()) {
+                final int bw = cover.getWidth();
+                final int bh = cover.getHeight();
+                final float k = Math.max((float) w / bw, (float) h / bh);
+                final int sw = Math.round(w / k);
+                final int sh = Math.round(h / k);
+                src.set((bw - sw) / 2, (bh - sh) / 2, (bw + sw) / 2, (bh + sh) / 2);
+                dst.set(0, 0, w, h);
+                p.setShader(null);
+                p.setColor(0xFFFFFFFF);
+                canvas.drawBitmap(cover, src, dst, p);
+                p.setColor(0x73000000);
+                canvas.drawRect(0, 0, w, h, p);
+                canvas.restore();
+                return;
+            }
+            p.setShader(new android.graphics.LinearGradient(0, 0, w, h, c1, c2, android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRect(0, 0, w, h, p);
+            p.setShader(null);
+            final long t = android.os.SystemClock.uptimeMillis();
+            p.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SCREEN));
+            for (int i = 0; i < 4; i++) {
+                final float x = w * (0.5f + 0.45f * (float) Math.sin(t * sp[i] + ph[i]));
+                final float y = h * (0.5f + 0.4f * (float) Math.cos(t * sp[i] * 0.8f + ph[i]));
+                final float rad = Math.max(w, h) * 0.55f;
+                final int col = i % 2 == 0 ? ColorUtils.blendARGB(c1, 0xFFFFFFFF, 0.45f) : ColorUtils.blendARGB(c2, 0xFFFFFFFF, 0.4f);
+                p.setShader(new android.graphics.RadialGradient(x, y, rad, ColorUtils.setAlphaComponent(col, 0x66), ColorUtils.setAlphaComponent(col, 0), android.graphics.Shader.TileMode.CLAMP));
+                canvas.drawCircle(x, y, rad, p);
+            }
+            p.setShader(null);
+            for (int i = 0; i < sx.length; i++) {
+                final float tw = 0.5f + 0.5f * (float) Math.sin(t * 0.0012f * sf[i] + i * 1.3f);
+                final float x = (sx[i] + 0.03f * (float) Math.sin(t * 0.0002f * sf[i] + i)) * w;
+                final float y = (sy[i] + 0.04f * (float) Math.cos(t * 0.00025f * sf[i] + i)) * h;
+                p.setColor(ColorUtils.setAlphaComponent(0xFFFFFFFF, (int) (30 + 150 * tw)));
+                canvas.drawCircle(x, y, dp(1f + 1.6f * tw), p);
+                p.setColor(ColorUtils.setAlphaComponent(0xFFFFFFFF, (int) (14 * tw)));
+                canvas.drawCircle(x, y, dp(6f * tw + 2f), p);
+            }
+            p.setXfermode(null);
+            canvas.restore();
+            postInvalidateOnAnimation();
         }
     }
 
