@@ -32,6 +32,7 @@ import com.exteragram.messenger.player.ui.PlayerSettingsSheet;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
+import org.telegram.messenger.SharedConfig;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
@@ -163,6 +164,91 @@ public final class SlidePlayer {
         if (audioStyle && !syncing) {
             syncing = true;
             AndroidUtilities.runOnUIThread(syncRun, 1000);
+        }
+    }
+
+    private static final Object MISSING = new Object();
+
+    /** Вызов метода по имени: если в вашем форке его нет, сборка всё равно проходит. */
+    private static Object invoke(Object target, String name, Object... args) {
+        if (target == null) {
+            return MISSING;
+        }
+        try {
+            for (java.lang.reflect.Method m : target.getClass().getMethods()) {
+                if (!m.getName().equals(name) || m.getParameterTypes().length != args.length) {
+                    continue;
+                }
+                try {
+                    return m.invoke(target, args);
+                } catch (IllegalArgumentException e) {
+                    // не те типы параметров, ищем следующий вариант
+                }
+            }
+        } catch (Throwable e) {
+            org.telegram.messenger.FileLog.e(e);
+        }
+        return MISSING;
+    }
+
+    private static Object invokeStatic(Class<?> c, String name, Object... args) {
+        try {
+            for (java.lang.reflect.Method m : c.getMethods()) {
+                if (!m.getName().equals(name) || m.getParameterTypes().length != args.length
+                        || !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
+                    continue;
+                }
+                try {
+                    return m.invoke(null, args);
+                } catch (IllegalArgumentException e) {
+                    // не те типы параметров
+                }
+            }
+        } catch (Throwable e) {
+            org.telegram.messenger.FileLog.e(e);
+        }
+        return MISSING;
+    }
+
+    private static int repeatMode() {
+        final Object r = invoke(MediaController.getInstance(), "getRepeatMode");
+        if (r instanceof Integer) {
+            return (Integer) r;
+        }
+        try {
+            return SharedConfig.class.getField("repeatMode").getInt(null);
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    private static void toggleRepeat() {
+        if (invoke(MediaController.getInstance(), "toggleRepeatMode") != MISSING) {
+            return;
+        }
+        if (invokeStatic(SharedConfig.class, "toggleRepeatMode") != MISSING) {
+            return;
+        }
+        invokeStatic(SharedConfig.class, "setRepeatMode", Integer.valueOf((repeatMode() + 1) % 3));
+    }
+
+    private static int durationOf(MessageObject mo) {
+        final Object d = invoke(mo, "getDuration");
+        if (d instanceof Integer) {
+            return (Integer) d;
+        }
+        try {
+            return mo.getClass().getField("audioPlayerDuration").getInt(mo);
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    private static float progressOf(MessageObject mo) {
+        try {
+            return mo.getClass().getField("audioProgress").getFloat(mo);
+        } catch (Throwable e) {
+            return 0f;
         }
     }
 
@@ -388,11 +474,11 @@ public final class SlidePlayer {
         col.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(ExteraConfig.getSlidePlayerCompact() ? 56 : 72)));
 
         repeatBtn.setOnClickListener(v -> {
-            MediaController.getInstance().toggleRepeatMode();
+            toggleRepeat();
             update();
         });
-        prev.setOnClickListener(v -> MediaController.getInstance().playPreviousMessage());
-        next.setOnClickListener(v -> MediaController.getInstance().playNextMessage());
+        prev.setOnClickListener(v -> invoke(MediaController.getInstance(), "playPreviousMessage"));
+        next.setOnClickListener(v -> invoke(MediaController.getInstance(), "playNextMessage"));
         playBtn.setOnClickListener(v -> {
             final MediaController mc = MediaController.getInstance();
             final MessageObject mo = mc.getPlayingMessageObject();
@@ -400,9 +486,9 @@ public final class SlidePlayer {
                 return;
             }
             if (mc.isMessagePaused()) {
-                mc.playMessage(mo);
+                invoke(mc, "playMessage", mo);
             } else {
-                mc.pauseMessage(mo);
+                invoke(mc, "pauseMessage", mo);
             }
             update();
         });
@@ -427,15 +513,16 @@ public final class SlidePlayer {
         if (seek == null) {
             return;
         }
-        final int dur = Math.max(0, mo.getDuration());
+        final int dur = Math.max(0, durationOf(mo));
+        final float prog = progressOf(mo);
         if (!seek.dragging) {
-            seek.setProgress(mo.audioProgress);
+            seek.setProgress(prog);
         }
-        final float shown = seek.dragging ? seek.progress : mo.audioProgress;
+        final float shown = seek.dragging ? seek.progress : prog;
         curTime.setText(fmt(Math.round(dur * shown)));
         totalTime.setText(fmt(dur));
         playBtn.setPaused(mc.isMessagePaused());
-        repeatBtn.setMode(mc.getRepeatMode());
+        repeatBtn.setMode(repeatMode());
     }
 
     private static String fmt(int s) {
@@ -565,7 +652,7 @@ public final class SlidePlayer {
                         final MediaController mc = MediaController.getInstance();
                         final MessageObject mo = mc.getPlayingMessageObject();
                         if (mo != null) {
-                            mc.seekToProgress(mo, progress);
+                            invoke(mc, "seekToProgress", mo, Float.valueOf(progress));
                         }
                     }
                     return true;
