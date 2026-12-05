@@ -2,18 +2,18 @@
 ======================================================================
 WORKFLOWS (.github/workflows)
 ======================================================================
-./.github/workflows/build5.yml (74 lines)
 ./.github/workflows/expandable-player.yml (131 lines)
-./.github/workflows/apply_patch.yml (28 lines)
-./.github/workflows/apply_textblur.yml (18 lines)
-./.github/workflows/build2.yml (43 lines)
-./.github/workflows/build.yml (43 lines)
-./.github/workflows/build4.yml (65 lines)
-./.github/workflows/fix-player.yml (100 lines)
-./.github/workflows/apply_textblur3.yml (18 lines)
-./.github/workflows/apply_textblur2.yml (18 lines)
-./.github/workflows/integrate-player.yml (60 lines)
+./.github/workflows/build5.yml (74 lines)
 ./.github/workflows/build3.yml (47 lines)
+./.github/workflows/apply_textblur3.yml (18 lines)
+./.github/workflows/fix-player.yml (100 lines)
+./.github/workflows/integrate-player.yml (60 lines)
+./.github/workflows/build4.yml (65 lines)
+./.github/workflows/apply_patch.yml (28 lines)
+./.github/workflows/build.yml (43 lines)
+./.github/workflows/build2.yml (43 lines)
+./.github/workflows/apply_textblur2.yml (18 lines)
+./.github/workflows/apply_textblur.yml (18 lines)
 ##### ./.github/workflows/expandable-player.yml
 name: Expandable Player Build
 
@@ -1652,93 +1652,93 @@ public class ChatActivityTopPanelLayout extends AnimatedLinearLayout {
 ======================================================================
 drawables with player in name (res)
 ======================================================================
-./TMessagesProj/src/main/res/drawable-xxhdpi/preview_arrow.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/preview_custom.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/msg_round_pause_m.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/player_new_repeat_shuffle.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/ic_pause.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/play_mini_video.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/miniplayer_close.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/videopreview.9.png
-./TMessagesProj/src/main/res/drawable-xxhdpi/pip_play_large.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/player.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/pip_pause_large.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/ic_playinline.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/msg_round_play_m.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/preview_dots.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/player_new_order.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/minithumb_play.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/msg_played.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/player_new_repeat_reverse.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/pip_replay_large.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/ic_play.webp
-./TMessagesProj/src/main/res/drawable-xxhdpi/ic_pauseinline.webp
-./TMessagesProj/src/main/res/drawable-nodpi/preview_mic.webp
-./TMessagesProj/src/main/res/drawable-nodpi/preview_dots.webp
-./TMessagesProj/src/main/res/drawable-nodpi/preview_smile.webp
-./TMessagesProj/src/main/res/drawable-nodpi/preview_back.webp
-./TMessagesProj/src/main/res/drawable-hdpi/preview_arrow.webp
-./TMessagesProj/src/main/res/drawable-hdpi/preview_custom.webp
-./TMessagesProj/src/main/res/drawable-hdpi/msg_round_pause_m.webp
-./TMessagesProj/src/main/res/drawable-hdpi/player_new_repeat_shuffle.webp
-./TMessagesProj/src/main/res/drawable-hdpi/ic_pause.webp
-./TMessagesProj/src/main/res/drawable-hdpi/play_mini_video.webp
-./TMessagesProj/src/main/res/drawable-hdpi/miniplayer_close.webp
 ./TMessagesProj/src/main/res/drawable-hdpi/videopreview.9.png
-./TMessagesProj/src/main/res/drawable-hdpi/pip_play_large.webp
-./TMessagesProj/src/main/res/drawable-hdpi/player.webp
+./TMessagesProj/src/main/res/drawable-hdpi/preview_arrow.webp
 ./TMessagesProj/src/main/res/drawable-hdpi/pip_pause_large.webp
-./TMessagesProj/src/main/res/drawable-hdpi/ic_playinline.webp
-./TMessagesProj/src/main/res/drawable-hdpi/msg_round_play_m.webp
-./TMessagesProj/src/main/res/drawable-hdpi/preview_dots.webp
-./TMessagesProj/src/main/res/drawable-hdpi/player_new_order.webp
-./TMessagesProj/src/main/res/drawable-hdpi/minithumb_play.webp
-./TMessagesProj/src/main/res/drawable-hdpi/msg_played.webp
-./TMessagesProj/src/main/res/drawable-hdpi/player_new_repeat_reverse.webp
 ./TMessagesProj/src/main/res/drawable-hdpi/pip_replay_large.webp
-./TMessagesProj/src/main/res/drawable-hdpi/ic_play.webp
+./TMessagesProj/src/main/res/drawable-hdpi/msg_round_pause_m.webp
+./TMessagesProj/src/main/res/drawable-hdpi/play_mini_video.webp
 ./TMessagesProj/src/main/res/drawable-hdpi/ic_pauseinline.webp
-./TMessagesProj/src/main/res/drawable-mdpi/preview_arrow.webp
-./TMessagesProj/src/main/res/drawable-mdpi/preview_custom.webp
-./TMessagesProj/src/main/res/drawable-mdpi/msg_round_pause_m.webp
-./TMessagesProj/src/main/res/drawable-mdpi/player_new_repeat_shuffle.webp
-./TMessagesProj/src/main/res/drawable-mdpi/ic_pause.webp
-./TMessagesProj/src/main/res/drawable-mdpi/play_mini_video.webp
-./TMessagesProj/src/main/res/drawable-mdpi/miniplayer_close.webp
-./TMessagesProj/src/main/res/drawable-mdpi/videopreview.9.png
-./TMessagesProj/src/main/res/drawable-mdpi/pip_play_large.webp
-./TMessagesProj/src/main/res/drawable-mdpi/player.webp
-./TMessagesProj/src/main/res/drawable-mdpi/pip_pause_large.webp
-./TMessagesProj/src/main/res/drawable-mdpi/ic_playinline.webp
-./TMessagesProj/src/main/res/drawable-mdpi/msg_round_play_m.webp
-./TMessagesProj/src/main/res/drawable-mdpi/preview_dots.webp
-./TMessagesProj/src/main/res/drawable-mdpi/player_new_order.webp
-./TMessagesProj/src/main/res/drawable-mdpi/minithumb_play.webp
-./TMessagesProj/src/main/res/drawable-mdpi/msg_played.webp
-./TMessagesProj/src/main/res/drawable-mdpi/player_new_repeat_reverse.webp
-./TMessagesProj/src/main/res/drawable-mdpi/pip_replay_large.webp
-./TMessagesProj/src/main/res/drawable-mdpi/ic_play.webp
-./TMessagesProj/src/main/res/drawable-mdpi/ic_pauseinline.webp
-./TMessagesProj/src/main/res/drawable/contacts_widget_preview.webp
+./TMessagesProj/src/main/res/drawable-hdpi/ic_pause.webp
+./TMessagesProj/src/main/res/drawable-hdpi/msg_round_play_m.webp
+./TMessagesProj/src/main/res/drawable-hdpi/player_new_repeat_shuffle.webp
+./TMessagesProj/src/main/res/drawable-hdpi/msg_played.webp
+./TMessagesProj/src/main/res/drawable-hdpi/preview_dots.webp
+./TMessagesProj/src/main/res/drawable-hdpi/preview_custom.webp
+./TMessagesProj/src/main/res/drawable-hdpi/pip_play_large.webp
+./TMessagesProj/src/main/res/drawable-hdpi/miniplayer_close.webp
+./TMessagesProj/src/main/res/drawable-hdpi/minithumb_play.webp
+./TMessagesProj/src/main/res/drawable-hdpi/player_new_order.webp
+./TMessagesProj/src/main/res/drawable-hdpi/ic_play.webp
+./TMessagesProj/src/main/res/drawable-hdpi/player_new_repeat_reverse.webp
+./TMessagesProj/src/main/res/drawable-hdpi/ic_playinline.webp
+./TMessagesProj/src/main/res/drawable-hdpi/player.webp
+./TMessagesProj/src/main/res/drawable/filled_poll_shuffle_24.xml
 ./TMessagesProj/src/main/res/drawable/msg_repeat.xml
-./TMessagesProj/src/main/res/drawable/ic_action_next.xml
-./TMessagesProj/src/main/res/drawable/player_new_shuffle_off.xml
-./TMessagesProj/src/main/res/drawable/iv_preview_table.xml
-./TMessagesProj/src/main/res/drawable/theme_preview_image.jpg
-./TMessagesProj/src/main/res/drawable/iv_audio_preview.xml
-./TMessagesProj/src/main/res/drawable/player_new_queue.xml
-./TMessagesProj/src/main/res/drawable/filled_gift_pause_24.xml
-./TMessagesProj/src/main/res/drawable/player_new_repeat_off.xml
 ./TMessagesProj/src/main/res/drawable/chats_widget_preview.webp
+./TMessagesProj/src/main/res/drawable/ic_action_next.xml
+./TMessagesProj/src/main/res/drawable/contacts_widget_preview.webp
+./TMessagesProj/src/main/res/drawable/ic_action_pause.xml
 ./TMessagesProj/src/main/res/drawable/player_new_repeatone.xml
 ./TMessagesProj/src/main/res/drawable/ic_action_previous.xml
 ./TMessagesProj/src/main/res/drawable/filled_gift_play_24.xml
-./TMessagesProj/src/main/res/drawable/ic_player.webp
+./TMessagesProj/src/main/res/drawable/iv_audio_preview.xml
+./TMessagesProj/src/main/res/drawable/player_new_repeat_off.xml
+./TMessagesProj/src/main/res/drawable/player_new_shuffle_off.xml
+./TMessagesProj/src/main/res/drawable/iv_preview_table.xml
+./TMessagesProj/src/main/res/drawable/player_new_queue.xml
 ./TMessagesProj/src/main/res/drawable/player_new_shuffle.xml
-./TMessagesProj/src/main/res/drawable/player_new_repeatall.xml
+./TMessagesProj/src/main/res/drawable/theme_preview_image.jpg
 ./TMessagesProj/src/main/res/drawable/ic_action_play.xml
-./TMessagesProj/src/main/res/drawable/ic_action_pause.xml
-./TMessagesProj/src/main/res/drawable/filled_poll_shuffle_24.xml
+./TMessagesProj/src/main/res/drawable/ic_player.webp
+./TMessagesProj/src/main/res/drawable/player_new_repeatall.xml
 ./TMessagesProj/src/main/res/drawable/player_cover_placeholder.xml
+./TMessagesProj/src/main/res/drawable/filled_gift_pause_24.xml
+./TMessagesProj/src/main/res/drawable-nodpi/preview_dots.webp
+./TMessagesProj/src/main/res/drawable-nodpi/preview_back.webp
+./TMessagesProj/src/main/res/drawable-nodpi/preview_mic.webp
+./TMessagesProj/src/main/res/drawable-nodpi/preview_smile.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/videopreview.9.png
+./TMessagesProj/src/main/res/drawable-xxhdpi/preview_arrow.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/pip_pause_large.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/pip_replay_large.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/msg_round_pause_m.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/play_mini_video.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/ic_pauseinline.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/ic_pause.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/msg_round_play_m.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/player_new_repeat_shuffle.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/msg_played.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/preview_dots.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/preview_custom.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/pip_play_large.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/miniplayer_close.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/minithumb_play.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/player_new_order.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/ic_play.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/player_new_repeat_reverse.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/ic_playinline.webp
+./TMessagesProj/src/main/res/drawable-xxhdpi/player.webp
+./TMessagesProj/src/main/res/drawable-mdpi/videopreview.9.png
+./TMessagesProj/src/main/res/drawable-mdpi/preview_arrow.webp
+./TMessagesProj/src/main/res/drawable-mdpi/pip_pause_large.webp
+./TMessagesProj/src/main/res/drawable-mdpi/pip_replay_large.webp
+./TMessagesProj/src/main/res/drawable-mdpi/msg_round_pause_m.webp
+./TMessagesProj/src/main/res/drawable-mdpi/play_mini_video.webp
+./TMessagesProj/src/main/res/drawable-mdpi/ic_pauseinline.webp
+./TMessagesProj/src/main/res/drawable-mdpi/ic_pause.webp
+./TMessagesProj/src/main/res/drawable-mdpi/msg_round_play_m.webp
+./TMessagesProj/src/main/res/drawable-mdpi/player_new_repeat_shuffle.webp
+./TMessagesProj/src/main/res/drawable-mdpi/msg_played.webp
+./TMessagesProj/src/main/res/drawable-mdpi/preview_dots.webp
+./TMessagesProj/src/main/res/drawable-mdpi/preview_custom.webp
+./TMessagesProj/src/main/res/drawable-mdpi/pip_play_large.webp
+./TMessagesProj/src/main/res/drawable-mdpi/miniplayer_close.webp
+./TMessagesProj/src/main/res/drawable-mdpi/minithumb_play.webp
+./TMessagesProj/src/main/res/drawable-mdpi/player_new_order.webp
+./TMessagesProj/src/main/res/drawable-mdpi/ic_play.webp
+./TMessagesProj/src/main/res/drawable-mdpi/player_new_repeat_reverse.webp
+./TMessagesProj/src/main/res/drawable-mdpi/ic_playinline.webp
+./TMessagesProj/src/main/res/drawable-mdpi/player.webp
+./TMessagesProj/src/main/res/drawable-xhdpi/videopreview.9.png
 ./TMessagesProj/src/main/res/drawable-xhdpi/preview_arrow.webp
-./TMessagesProj/src/main/res/drawable-xhdpi/preview_custom.webp
