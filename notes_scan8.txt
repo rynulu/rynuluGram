@@ -1,0 +1,747 @@
+
+##### ./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java [1771-1880]
+1771:     public class DialogsRecyclerView extends BlurredRecyclerView implements StoriesListPlaceProvider.ClippedView {
+1772: 
+1773:         public boolean updateDialogsOnNextDraw;
+1774:         private boolean firstLayout = true;
+1775:         private boolean ignoreLayout;
+1776:         private final ViewPage parentPage;
+1777:         private int appliedPaddingTop;
+1778:         private int lastTop;
+1779:         private int lastListPadding;
+1780:         private float rightFragmentOpenedProgress;
+1781: 
+1782:         Paint paint = new Paint();
+1783:         RectF rectF = new RectF();
+1784:         private RecyclerListView animationSupportListView;
+1785:         LongSparseArray<View> animationSupportViewsByDialogId;
+1786:         private Paint selectorPaint;
+1787:         float lastDrawSelectorY;
+1788:         float selectorPositionProgress = 1f;
+1789:         float animateFromSelectorPosition;
+1790:         boolean animateSwitchingSelector;
+1791:         UserListPoller poller;
+1792:         public int additionalPadding;
+1793: 
+1794:         public DialogsRecyclerView(Context context, ViewPage page) {
+1795:             super(context);
+1796:             parentPage = page;
+1797:             additionalClipBottom = dp(200);
+1798:         }
+1799: 
+1800:         @Override
+1801:         public void setVerticalScrollBarEnabled(boolean verticalScrollBarEnabled) {
+1802:             super.setVerticalScrollBarEnabled(verticalScrollBarEnabled && !AndroidUtilities.isTablet());
+1803:         }
+1804: 
+1805:         public void prepareSelectorForAnimation() {
+1806:             selectorPositionProgress = 0;
+1807:             animateFromSelectorPosition = lastDrawSelectorY;
+1808:             animateSwitchingSelector = rightFragmentOpenedProgress != 0;
+1809:         }
+1810: 
+1811:         @Override
+1812:         protected boolean updateEmptyViewAnimated() {
+1813:             return true;
+1814:         }
+1815: 
+1816:         public void setViewsOffset(float viewOffset) {
+1817:             DialogsActivity.viewOffset = viewOffset;
+1818:             int n = getChildCount();
+1819:             for (int i = 0; i < n; i++) {
+1820:                 getChildAt(i).setTranslationY(viewOffset);
+1821:             }
+1822: 
+1823:             if (selectorPosition != NO_POSITION) {
+1824:                 View v = getLayoutManager().findViewByPosition(selectorPosition);
+1825:                 if (v != null) {
+1826:                     selectorRect.set(v.getLeft(), (int) (v.getTop() + viewOffset), v.getRight(), (int) (v.getBottom() + viewOffset));
+1827:                     selectorDrawable.setBounds(selectorRect);
+1828:                 }
+1829:             }
+1830:             invalidate();
+1831:         }
+1832: 
+1833:         public float getViewOffset() {
+1834:             return viewOffset;
+1835:         }
+1836: 
+1837:         @Override
+1838:         protected int measureBlurTopPadding() {
+1839:             return dp(48);
+1840:         }
+1841: 
+1842:         @Override
+1843:         public void addView(View child, int index, ViewGroup.LayoutParams params) {
+1844:             super.addView(child, index, params);
+1845:             child.setTranslationY(viewOffset);
+1846:             child.setTranslationX(0);
+1847:             child.setAlpha(1f);
+1848:         }
+1849: 
+1850:         @Override
+1851:         public void removeView(View view) {
+1852:             super.removeView(view);
+1853:             view.setTranslationY(0);
+1854:             view.setTranslationX(0);
+1855:             view.setAlpha(1f);
+1856:         }
+1857: 
+1858:         @Override
+1859:         public void onDraw(Canvas canvas) {
+1860:             if (parentPage.pullForegroundDrawable != null && viewOffset != 0) {
+1861:                 int pTop = getPaddingTop();
+1862:                 if (pTop != 0) {
+1863:                     canvas.save();
+1864:                     canvas.translate(0, pTop);
+1865:                 }
+1866:                 parentPage.pullForegroundDrawable.drawOverScroll(canvas);
+1867:                 if (pTop != 0) {
+1868:                     canvas.restore();
+1869:                 }
+1870:             }
+1871:             super.onDraw(canvas);
+1872:         }
+1873: 
+1874:         @Override
+1875:         protected void dispatchDraw(Canvas canvas) {
+1876:             canvas.save();
+1877:             if (rightFragmentOpenedProgress > 0) {
+1878:                 canvas.clipRect(0, 0, AndroidUtilities.lerp(getMeasuredWidth(), dp(RightSlidingDialogContainer.getRightPaddingSize()), rightFragmentOpenedProgress), getMeasuredHeight());
+1879:                 paint.setColor(getThemedColor(Theme.key_chats_pinnedOverlay));
+1880:                 paint.setAlpha((int) (paint.getAlpha() * rightFragmentOpenedProgress));
+
+##### ./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java [1875-2060]
+1875:         protected void dispatchDraw(Canvas canvas) {
+1876:             canvas.save();
+1877:             if (rightFragmentOpenedProgress > 0) {
+1878:                 canvas.clipRect(0, 0, AndroidUtilities.lerp(getMeasuredWidth(), dp(RightSlidingDialogContainer.getRightPaddingSize()), rightFragmentOpenedProgress), getMeasuredHeight());
+1879:                 paint.setColor(getThemedColor(Theme.key_chats_pinnedOverlay));
+1880:                 paint.setAlpha((int) (paint.getAlpha() * rightFragmentOpenedProgress));
+1881:                 canvas.drawRect(0, 0, dp(RightSlidingDialogContainer.getRightPaddingSize()), getMeasuredHeight(), paint);
+1882: 
+1883:                 int alpha = Theme.forcedDividerPaint.getAlpha();
+1884:                 Theme.forcedDividerPaint.setAlpha((int) (rightFragmentOpenedProgress * alpha));
+1885:                 canvas.drawRect(dp(RightSlidingDialogContainer.getRightPaddingSize()), 0, dp(RightSlidingDialogContainer.getRightPaddingSize()) - 1, getMeasuredHeight(), Theme.forcedDividerPaint);
+1886:                 Theme.forcedDividerPaint.setAlpha(alpha);
+1887:             }
+1888: 
+1889:             int maxSupportedViewsPosition = Integer.MIN_VALUE;
+1890:             int minSupportedViewsPosition = Integer.MAX_VALUE;
+1891: 
+1892:             if (animationSupportListView != null) {
+1893:                 if (animationSupportViewsByDialogId == null) {
+1894:                     animationSupportViewsByDialogId = new LongSparseArray<>();
+1895:                 }
+1896: 
+1897:                 for (int i = 0; i < animationSupportListView.getChildCount(); i++) {
+1898:                     View child = animationSupportListView.getChildAt(i);
+1899:                     if (child instanceof DialogCell && child.getBottom() > 0) {
+1900:                         animationSupportViewsByDialogId.put(((DialogCell) child).getDialogId(), child);
+1901:                     }
+1902:                 }
+1903:             }
+1904: 
+1905:             float maxTop = Integer.MAX_VALUE;
+1906:             float maxBottom = Integer.MIN_VALUE;
+1907:             DialogCell selectedCell = null;
+1908: 
+1909:             float scrollOffset = rightFragmentTransitionIsOpen ? 0 : scrollYOffset;
+1910: 
+1911:             for (int i = 0; i < getChildCount(); i++) {
+1912:                 View view = getChildAt(i);
+1913:                 DialogCell dialogCell = null;
+1914:                 if (view instanceof DialogCell) {
+1915:                     dialogCell = (DialogCell) view;
+1916:                     dialogCell.setRightFragmentOpenedProgress(rightFragmentOpenedProgress);
+1917:                     if (AndroidUtilities.isTablet()) {
+1918:                         dialogCell.setDialogSelected(dialogCell.getDialogId() == openedDialogId.dialogId);
+1919:                     }
+1920:                     if (animationSupportViewsByDialogId != null && animationSupportListView != null) {
+1921:                         View animateToView = animationSupportViewsByDialogId.get(dialogCell.getDialogId());
+1922: 
+1923:                         animationSupportViewsByDialogId.delete(dialogCell.getDialogId());
+1924:                         if (animateToView != null) {
+1925:                             int supportViewPosition = animationSupportListView.getChildLayoutPosition(animateToView);
+1926:                             if (supportViewPosition > maxSupportedViewsPosition) {
+1927:                                 maxSupportedViewsPosition = supportViewPosition;
+1928:                             }
+1929:                             if (supportViewPosition < minSupportedViewsPosition) {
+1930:                                 minSupportedViewsPosition = supportViewPosition;
+1931:                             }
+1932:                             dialogCell.collapseOffset = (animateToView.getTop() - animationSupportListView.getPaddingTop() + getPaddingTop() - dialogCell.getTop()) * rightFragmentOpenedProgress;
+1933: 
+1934:                             if (dialogCell.getTop() + dialogCell.collapseOffset < maxTop) {
+1935:                                 maxTop = dialogCell.getTop() + dialogCell.collapseOffset - scrollOffset;
+1936:                             }
+1937:                             float bottom = dialogCell.getTop() + AndroidUtilities.lerp(dialogCell.getMeasuredHeight(), animateToView.getMeasuredHeight(), rightFragmentOpenedProgress);
+1938:                             if (bottom + dialogCell.collapseOffset > maxBottom) {
+1939:                                 maxBottom = bottom + dialogCell.collapseOffset - scrollOffset;
+1940:                             }
+1941:                         }
+1942:                     }
+1943:                     if (updateDialogsOnNextDraw) {
+1944:                         if (dialogCell.update(0, true)) {
+1945:                             int p = getChildAdapterPosition(dialogCell);
+1946:                             if (p >= 0) {
+1947:                                 getAdapter().notifyItemChanged(p);
+1948:                             }
+1949:                         }
+1950:                     }
+1951:                     if (dialogCell.getDialogId() == rightSlidingDialogContainer.getCurrentFragmetDialogId()) {
+1952:                         selectedCell = dialogCell;
+1953:                     }
+1954:                 }
+1955:                 if (animationSupportListView != null) {
+1956:                     int restoreCount = canvas.save();
+1957: 
+1958:                     canvas.translate(view.getX(), view.getY());
+1959:                     if (dialogCell != null) {
+1960:                         dialogCell.rightFragmentOffset = -scrollOffset;
+1961:                     } else {
+1962:                         canvas.saveLayerAlpha(0, 0, view.getMeasuredWidth(), view.getMeasuredHeight(), (int) (255 * (1f - rightFragmentOpenedProgress)), Canvas.ALL_SAVE_FLAG);
+1963:                     }
+1964:                     view.draw(canvas);
+1965: 
+1966:                     if (dialogCell != null && dialogCell != selectedCell) {
+1967:                         dialogCell.collapseOffset = 0;
+1968:                         dialogCell.rightFragmentOffset = 0;
+1969:                     }
+1970:                     canvas.restoreToCount(restoreCount);
+1971:                 }
+1972:             }
+1973: 
+1974: 
+1975:             if (selectedCell != null) {
+1976:                 canvas.save();
+1977:                 lastDrawSelectorY = selectedCell.getY() + selectedCell.collapseOffset + selectedCell.avatarImage.getImageY();
+1978:                 selectedCell.collapseOffset = 0;
+1979:                 selectedCell.rightFragmentOffset = 0;
+1980:                 if (selectorPositionProgress != 1f) {
+1981:                     selectorPositionProgress += 16 / 200f;
+1982:                     selectorPositionProgress = Utilities.clamp(selectorPositionProgress, 1f, 0f);
+1983:                     invalidate();
+1984:                 }
+1985:                 float selectorPositionProgress = CubicBezierInterpolator.DEFAULT.getInterpolation(this.selectorPositionProgress);
+1986:                 boolean animateInOut = false;
+1987:                 if (selectorPositionProgress != 1f && animateFromSelectorPosition != Integer.MIN_VALUE) {
+1988:                     if (Math.abs(animateFromSelectorPosition - lastDrawSelectorY) < getMeasuredHeight() * 0.4f) {
+1989:                         lastDrawSelectorY = AndroidUtilities.lerp(animateFromSelectorPosition, lastDrawSelectorY, selectorPositionProgress);
+1990:                     } else {
+1991:                         animateInOut = true;
+1992:                     }
+1993:                 }
+1994: 
+1995:                 float hideProgrss = animateSwitchingSelector && (animateInOut || animateFromSelectorPosition == Integer.MIN_VALUE) ? (1f - selectorPositionProgress) : (1f - rightFragmentOpenedProgress);
+1996:                 if (hideProgrss == 1f) {
+1997:                     lastDrawSelectorY = Integer.MIN_VALUE;
+1998:                 }
+1999:                 float xOffset = -dp(5) * hideProgrss;
+2000:                 AndroidUtilities.rectTmp.set(-dp(4) + xOffset, lastDrawSelectorY - dp(1), dp(4) + xOffset, lastDrawSelectorY + selectedCell.avatarImage.getImageHeight() + dp(1));
+2001:                 if (selectorPaint == null) {
+2002:                     selectorPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+2003:                 }
+2004:                 selectorPaint.setColor(getThemedColor(Theme.key_featuredStickers_addButton));
+2005:                 canvas.drawRoundRect(AndroidUtilities.rectTmp, dp(4), dp(4), selectorPaint);
+2006:                 canvas.restore();
+2007:             } else {
+2008:                 lastDrawSelectorY = Integer.MIN_VALUE;
+2009:             }
+2010: 
+2011:             //undrawing views
+2012:             if (animationSupportViewsByDialogId != null) {
+2013:                 float maxUndrawTop = Integer.MIN_VALUE;
+2014:                 float maxUndrawBottom = Integer.MAX_VALUE;
+2015:                 for (int i = 0; i < animationSupportViewsByDialogId.size(); i++) {
+2016:                     View view = animationSupportViewsByDialogId.valueAt(i);
+2017:                     int position = animationSupportListView.getChildLayoutPosition(view);
+2018:                     if (position < minSupportedViewsPosition && view.getTop() > maxUndrawTop) {
+2019:                         maxUndrawTop = view.getTop();
+2020:                     }
+2021:                     if (position > maxSupportedViewsPosition && view.getBottom() < maxUndrawBottom) {
+2022:                         maxUndrawBottom = view.getBottom();
+2023:                     }
+2024:                 }
+2025:                 for (int i = 0; i < animationSupportViewsByDialogId.size(); i++) {
+2026:                     View view = animationSupportViewsByDialogId.valueAt(i);
+2027:                     if (view instanceof DialogCell) {
+2028:                         int position = animationSupportListView.getChildLayoutPosition(view);
+2029:                         DialogCell dialogCell = (DialogCell) view;
+2030:                         dialogCell.isTransitionSupport = false;
+2031:                         dialogCell.buildLayout();
+2032:                         dialogCell.isTransitionSupport = true;
+2033:                         dialogCell.setRightFragmentOpenedProgress(rightFragmentOpenedProgress);
+2034: 
+2035:                         int restoreCount = canvas.save();
+2036:                         if (position > maxSupportedViewsPosition) {
+2037:                             canvas.translate(view.getX(), maxBottom + view.getBottom() - maxUndrawBottom);
+2038:                         } else {
+2039:                             canvas.translate(view.getX(), maxBottom + view.getTop() - maxUndrawTop);
+2040:                         }
+2041:                         view.draw(canvas);
+2042: 
+2043:                         canvas.restoreToCount(restoreCount);
+2044:                     }
+2045:                 }
+2046:                 animationSupportViewsByDialogId.clear();
+2047:             }
+2048: 
+2049:             updateDialogsOnNextDraw = false;
+2050:             if (animationSupportListView != null) {
+2051:                 invalidate();
+2052:             }
+2053: 
+2054:             if (animationSupportListView == null) {
+2055:                 super.dispatchDraw(canvas);
+2056:             }
+2057: 
+2058:             if (drawMovingViewsOverlayed()) {
+2059:                 paint.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
+2060:                 for (int i = 0; i < getChildCount(); i++) {
+
+##### ./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java [995-1140]
+995: 
+996:             final int oldScrimAlpha = blurScrimPaint.getAlpha();
+997:             blurScrimPaint.setAlpha(blurAlpha);
+998:             canvas.drawRect(rectTmp, blurScrimPaint);
+999:             blurScrimPaint.setAlpha(oldScrimAlpha);
+1000:         }
+1001: 
+1002:         @Override
+1003:         protected void dispatchDraw(Canvas canvas) {
+1004:             glassEngine.invalidate();
+1005:             if (invalidateScrollY && (rightSlidingDialogContainer == null || !rightSlidingDialogContainer.hasFragment()) && progressToActionMode == 0) {
+1006:                 invalidateScrollY = false;
+1007:                 int firstItemPosition = hasHiddenArchive() && viewPages[0].dialogsType == DIALOGS_TYPE_DEFAULT ? 1 : 0;
+1008:                 DialogsRecyclerView recyclerView = viewPages[0].listView;
+1009:                 if (fixScrollYAfterArchiveOpened) {
+1010:                     if (waitingForScrollFinished) {
+1011:                         firstItemPosition = 0;
+1012:                     } else {
+1013:                         if (firstItemPosition == 0) {
+1014:                             fixScrollYAfterArchiveOpened = false;
+1015:                         }
+1016:                         if (fixScrollYAfterArchiveOpened) {
+1017:                             RecyclerView.ViewHolder archiveHolder = recyclerView.findViewHolderForLayoutPosition(0);
+1018:                             if (archiveHolder == null) {
+1019:                                 fixScrollYAfterArchiveOpened = false;
+1020:                             } else if (archiveHolder.itemView.getBottom() <= recyclerView.getPaddingTop() - dp(DialogStoriesCell.HEIGHT_IN_DP)) {
+1021:                                 fixScrollYAfterArchiveOpened = false;
+1022:                             } else if (archiveHolder.itemView.getTop() >= recyclerView.getPaddingTop()) {
+1023:                                 fixScrollYAfterArchiveOpened = false;
+1024:                             }
+1025:                             if (fixScrollYAfterArchiveOpened && firstItemPosition == 1) {
+1026:                                 firstItemPosition = 0;
+1027:                             }
+1028:                         }
+1029:                     }
+1030:                 }
+1031: 
+1032:                 RecyclerView.ViewHolder holder = recyclerView.findViewHolderForLayoutPosition(firstItemPosition);
+1033:                 if (holder != null) {
+1034:                     float visiblePartAfterScroll = recyclerView.getPaddingTop() - holder.itemView.getY();
+1035:                     if (visiblePartAfterScroll >= 0) {
+1036:                         int maxScrollYOffset = getMaxScrollYOffset();
+1037:                         float newTranslation = -visiblePartAfterScroll;
+1038:                         if (newTranslation < -maxScrollYOffset) {
+1039:                             newTranslation = -maxScrollYOffset;
+1040:                         } else if (newTranslation > 0) {
+1041:                             newTranslation = 0;
+1042:                         }
+1043:                         DialogsActivity.this.setScrollY(newTranslation);
+1044:                     } else {
+1045:                         DialogsActivity.this.setScrollY(0);
+1046:                     }
+1047:                 } else {
+1048:                     DialogsActivity.this.setScrollY(-getMaxScrollYOffset());
+1049:                 }
+1050:             }
+1051:             final int actionBarHeight = getActionBarFullHeight();
+1052:             final int top;
+1053:             if (inPreviewMode) {
+1054:                 top = AndroidUtilities.statusBarHeight;
+1055:             } else {
+1056:                 top = getActionBarTop();
+1057:             }
+1058:             rightSlidingDialogContainer.setCurrentTop(top + actionBarHeight);
+1059:             float storiesAlpha = 1f;
+1060:             if (whiteActionBar) {
+1061:                 if (searchAnimationProgress == 1f) {
+1062:                     actionBarSearchPaint.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
+1063:                 } else if (searchAnimationProgress == 0) {
+1064:                     if (fragmentSearchField != null) {
+1065:                         fragmentSearchField.setTranslationY(scrollYOffset + getSearchFieldAdditionOffset());
+1066:                     }
+1067:                 }
+1068:                 blurBounds.set(0, top, getMeasuredWidth(), top + actionBarHeight - dp(2 * searchAnimationProgress));
+1069:                 if (searchAnimationProgress < 0) {
+1070:                     drawBlurRect(canvas, 0, blurBounds, searchAnimationProgress == 1f ? actionBarSearchPaint : actionBarDefaultPaint, true);
+1071:                 }
+1072:                 if (searchAnimationProgress > 0 && searchAnimationProgress < 1f) {
+1073:                     actionBarSearchPaint.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
+1074:                     if (searchIsShowed || !searchWasFullyShowed) {
+1075:                     } else {
+1076:                         blurBounds.set(0, top, getMeasuredWidth(), top + actionBarHeight - dp(2 * searchAnimationProgress));
+1077:                         drawBlurRect(canvas, 0, blurBounds, actionBarSearchPaint, true);
+1078:                     }
+1079:                     if (fragmentSearchField != null) {
+1080:                         fragmentSearchField.setTranslationY(top + actionBarHeight - (actionBar.getHeight() + (filterTabsView != null ? filterTabsView.getMeasuredHeight() : 0)) + getSearchFieldAdditionOffset());
+1081:                     }
+1082:                 }
+1083:             } else if (!inPreviewMode) {
+1084:                 if (progressToActionMode > 0) {
+1085:                     actionBarSearchPaint.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
+1086:                     blurBounds.set(0, Math.max(0, top), getMeasuredWidth(), top + actionBarHeight - dp(2 * searchAnimationProgress));
+1087:                     drawBlurRect(canvas, 0, blurBounds, actionBarSearchPaint, true);
+1088:                 } else {
+1089:                     blurBounds.set(0, Math.max(0, top), getMeasuredWidth(), top + actionBarHeight - dp(2 * searchAnimationProgress));
+1090:                     drawBlurRect(canvas, 0, blurBounds, actionBarDefaultPaint, true);
+1091:                 }
+1092:             }
+1093:             tabsYOffset = 0;
+1094:             storiesYOffset = 0;
+1095:             final int searchFieldHeight = getSearchFieldHeight();
+1096:             tabsYOffset -= Math.min(
+1097:                 dp(hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0) + searchFieldHeight + scrollYOffset,
+1098:                 progressToActionMode * (dp(hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0) + searchFieldHeight)
+1099:             );
+1100:             storiesYOffset = tabsYOffset;
+1101:             if ((rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment())) {
+1102:                 final float rightSlidingProgress = rightSlidingDialogContainer.openedProgress;
+1103: 
+1104:                 tabsYOffset -= rightSlidingProgress * (getMaxScrollYOffset() + scrollYOffset);
+1105:                 storiesYOffset = tabsYOffset;
+1106:                 if (dialogStoriesCellVisible) {
+1107:                     storiesAlpha = 1f - Utilities.clamp(rightSlidingProgress / 0.5f, 1f, 0f);
+1108:                 }
+1109:                 if (filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE) {
+1110:                     tabsYOffset -= (1f - animatorFilterTabsVisible.getFloatValue()) * filterTabsView.getMeasuredHeight();
+1111:                 }
+1112:                 if (fragmentSearchField != null) {
+1113:                     fragmentSearchField.setTranslationY(lerp(scrollYOffset + tabsYOffset, -dp(hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0), rightSlidingProgress) + getSearchFieldAdditionOffset());
+1114:                 }
+1115:                 float rightFragmentOffset = 0;
+1116:                 if (rightFragmentTransitionInProgress) {
+1117:                     float scrollOffset = rightFragmentTransitionIsOpen ? 0 : scrollYOffset;
+1118:                     rightFragmentOffset = -AndroidUtilities.lerp(-scrollOffset, scrollOffset, rightSlidingDialogContainer.openedProgress);
+1119:                 }
+1120:                 float addH = 0;
+1121:                 if (hasStories) {
+1122:                     addH += dp(DialogStoriesCell.HEIGHT_IN_DP);
+1123:                 }
+1124:                 addH += searchFieldHeight;
+1125:                 addH *= rightSlidingDialogContainer.openedProgress;
+1126: 
+1127:                 viewPages[0].setTranslationY(rightFragmentOffset - addH);
+1128:             } else {
+1129:                 if (fragmentSearchField != null) {
+1130:                     fragmentSearchField.setTranslationY(lerp(
+1131:                         scrollYOffset + tabsYOffset + storiesOverscroll - dp(4),
+1132:                         -(searchFieldHeight + dp(hasStories ? DialogStoriesCell.HEIGHT_IN_DP : 0)),
+1133:                         searchAnimationProgress
+1134:                     ));
+1135:                 }
+1136:             }
+1137:             updateContextViewPosition();
+1138:             updateStoriesViewAlpha(storiesAlpha);
+1139:             super.dispatchDraw(canvas);
+1140:             drawHeaderShadow(canvas, top + actionBarHeight);
+
+##### grep (?i)sectionRadius|getSectionRadius|SectionRadius|singleCornerRadius|drawSection|glassOutline|BlurredBackground in DialogsActivity.java
+218: import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
+219: import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
+222: import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
+223: import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl;
+984: if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || !SharedConfig.chatBlurEnabled() || iBlur3SourceGlassFrosted == null || !BlurredBackgroundProviderImpl.checkBlurEnabled(currentAccount, resourceProv
+2801: iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlass);
+2805: iBlur3FactoryFrostedLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlassFrosted);
+2809: iBlur3FactoryBlur = new BlurredBackgroundDrawableViewFactory(iBlur3SourceGlassFrosted);
+2814: iBlur3FactoryFrostedLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
+2815: iBlur3FactoryLiquidGlass = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
+2816: iBlur3FactoryBlur = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
+2819: iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
+4909: BlurredBackgroundDrawable searchTabsViewBackground = iBlur3FactoryLiquidGlass.create(searchTabsAndFiltersLayout, BlurredBackgroundProviderImpl.topPanel(resourceProvider));
+4913: searchTabsAndFiltersLayout.setBlurredBackground(searchTabsViewBackground);
+4994: BlurredBackgroundDrawable topPanelLayoutBackground = iBlur3FactoryLiquidGlass.create(topPanelLayout)
+4995: .setColorProvider(BlurredBackgroundProviderImpl.topPanel(resourceProvider))
+4999: topPanelLayout.setBlurredBackground(topPanelLayoutBackground);
+5067: iBlur3FactoryLiquidGlass.create(chatInputViewsContainer, BlurredBackgroundProviderImpl.inputFieldDialogActivity(resourceProvider)));
+5069: iBlur3FactoryFrostedLiquidGlass.create(chatInputViewsContainer, BlurredBackgroundProviderImpl.inputFieldDialogActivity(resourceProvider)));
+5071: BlurredBackgroundWithFadeDrawable fadeDrawable = new BlurredBackgroundWithFadeDrawable(
+5349: BlurredBackgroundDrawable filterTabsViewBackground = iBlur3FactoryLiquidGlass.create(filterTabsView, BlurredBackgroundProviderImpl.topPanel(resourceProvider));
+5353: filterTabsView.setBlurredBackground(filterTabsViewBackground);
+5358: fragmentSearchField.setupBlurredBackground(iBlur3FactoryLiquidGlass.create(fragmentSearchField, BlurredBackgroundProviderImpl.topPanel(resourceProvider)));
+13614: searchViewPager.setBlurredBackgroundDrawableFactory(iBlur3FactoryBlur);
+14407: fragmentSearchField.setBlurredBackgroundVisibility(animatorSearchVisible.getFloatValue());
+14508: private final @NonNull BlurredBackgroundDrawableViewFactory iBlur3FactoryFrostedLiquidGlass;
+14509: private final @NonNull BlurredBackgroundDrawableViewFactory iBlur3FactoryBlur;
+14510: private final @NonNull BlurredBackgroundDrawableViewFactory iBlur3FactoryLiquidGlass;
+14511: private final @NonNull BlurredBackgroundDrawableViewFactory iBlur3FactoryFade;
+
+##### ./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java [4262-4330]
+4262:             viewPage.dialogsType = initialDialogsType;
+4263:             viewPages[a] = viewPage;
+4264: 
+4265:             viewPage.progressView = new FlickerLoadingView(context);
+4266:             viewPage.progressView.setViewType(FlickerLoadingView.DIALOG_CELL_TYPE);
+4267:             viewPage.progressView.setVisibility(View.GONE);
+4268:             viewPage.addView(viewPage.progressView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
+4269: 
+4270:             viewPage.listView = new DialogsRecyclerView(context, viewPage);
+4271:             glassEngine.addScrolledView(viewPage.listView);
+4272:             viewPage.scroller = new RecyclerListViewScroller(viewPage.listView);
+4273:             viewPage.listView.setAllowStopHeaveOperations(true);
+4274:             viewPage.listView.setAccessibilityEnabled(false);
+4275:             viewPage.listView.setAnimateEmptyView(true, RecyclerListView.EMPTY_VIEW_ANIMATION_TYPE_ALPHA);
+4276:             viewPage.listView.setClipToPadding(false);
+4277:             viewPage.listView.setPivotY(0);
+4278:             if (initialDialogsType == DIALOGS_TYPE_BOT_REQUEST_PEER) {
+4279:                 ThemeBind.backgroundColor(viewPage.listView, Theme.key_windowBackgroundGray, getResourceProvider());
+4280:             }
+4281:             viewPage.dialogsItemAnimator = new DialogsItemAnimator(viewPage.listView) {
+4282:                 @Override
+4283:                 public void onRemoveStarting(RecyclerView.ViewHolder item) {
+4284:                     super.onRemoveStarting(item);
+4285:                     if (viewPage.layoutManager.findFirstVisibleItemPosition() == 0) {
+4286:                         View v = viewPage.layoutManager.findViewByPosition(0);
+4287:                         if (v != null) {
+4288:                             v.invalidate();
+4289:                         }
+4290:                         if (viewPage.archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN) {
+4291:                             viewPage.archivePullViewState = ARCHIVE_ITEM_STATE_SHOWED;
+4292:                         }
+4293:                         if (viewPage.pullForegroundDrawable != null) {
+4294:                             viewPage.pullForegroundDrawable.doNotShow();
+4295:                         }
+4296:                     }
+4297:                 }
+4298:             };
+4299:             viewPage.listView.setVerticalScrollBarEnabled(true);
+4300:             viewPage.listView.setInstantClick(true);
+4301:             viewPage.layoutManager = new LinearLayoutManager(context) {
+4302: 
+4303:                 @Override
+4304:                 protected int firstPosition() {
+4305:                     if (viewPage.dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && viewPage.archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN) {
+4306:                         return 1;
+4307:                     }
+4308:                     return 0;
+4309:                 }
+4310: 
+4311:                 private boolean fixOffset;
+4312: 
+4313:                 @Override
+4314:                 public void scrollToPositionWithOffset(int position, int offset) {
+4315:                     if (fixOffset) {
+4316:                         offset -= viewPage.listView.getPaddingTop();
+4317:                     }
+4318:                     super.scrollToPositionWithOffset(position, offset);
+4319:                 }
+4320: 
+4321:                 @Override
+4322:                 public void prepareForDrop(@NonNull View view, @NonNull View target, int x, int y) {
+4323:                     fixOffset = true;
+4324:                     super.prepareForDrop(view, target, x, y);
+4325:                     fixOffset = false;
+4326:                 }
+4327: 
+4328:                 @Override
+4329:                 public void smoothScrollToPosition(RecyclerView recyclerView, RecyclerView.State state, int position) {
+4330:                     if (hasHiddenArchive() && position == 1) {
+
+##### ./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java [636-700]
+636:         }
+637:     }
+638: 
+639:     @Override
+640:     public boolean isEnabled(RecyclerView.ViewHolder holder) {
+641:         int viewType = holder.getItemViewType();
+642:         return viewType != VIEW_TYPE_FLICKER && viewType != VIEW_TYPE_EMPTY && viewType != VIEW_TYPE_DIVIDER &&
+643:                 viewType != VIEW_TYPE_SHADOW && viewType != VIEW_TYPE_HEADER &&
+644:                 viewType != VIEW_TYPE_LAST_EMPTY && viewType != VIEW_TYPE_NEW_CHAT_HINT && viewType != VIEW_TYPE_CONTACTS_FLICKER &&
+645:                 viewType != VIEW_TYPE_REQUIREMENTS && viewType != VIEW_TYPE_REQUIRED_EMPTY && viewType != VIEW_TYPE_STORIES && viewType != VIEW_TYPE_ARCHIVE_FULLSCREEN && viewType != VIEW_TYPE_GRAY_SECTION;
+646:     }
+647: 
+648:     private static final int SLOT_SHADOW_BACKGROUND = 101;
+649: 
+650:     // keeps a gray CombinedDrawable(ColorDrawable, greydivider) background following the theme
+651:     private static void bindShadowBackground(View view, Drawable shadowDrawable) {
+652:         try {
+653:             if (shadowDrawable != null) {
+654:                 ThemeBind.drawableColorFilter(view, shadowDrawable, Theme.key_windowBackgroundGrayShadow, PorterDuff.Mode.MULTIPLY);
+655:             }
+656:             ThemeBind.custom(view, SLOT_SHADOW_BACKGROUND, Theme.key_windowBackgroundGray, null, DialogsAdapter::getShadowBackgroundColor, DialogsAdapter::setShadowBackgroundColor);
+657:         } catch (Exception e) {
+658:             FileLog.e(e);
+659:         }
+660:     }
+661: 
+662:     private static int getShadowBackgroundColor(View view) {
+663:         final Drawable background = view.getBackground();
+664:         if (background instanceof CombinedDrawable && ((CombinedDrawable) background).getBackgroundDrawable() instanceof ColorDrawable) {
+665:             return ((ColorDrawable) ((CombinedDrawable) background).getBackgroundDrawable()).getColor();
+666:         }
+667:         return 0;
+668:     }
+669: 
+670:     private static void setShadowBackgroundColor(View view, int color) {
+671:         final Drawable background = view.getBackground();
+672:         if (background instanceof CombinedDrawable && ((CombinedDrawable) background).getBackgroundDrawable() instanceof ColorDrawable) {
+673:             ((ColorDrawable) ((CombinedDrawable) background).getBackgroundDrawable()).setColor(color);
+674:             view.invalidate();
+675:         }
+676:     }
+677: 
+678:     @Override
+679:     public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup viewGroup, int viewType) {
+680:         View view;
+681:         switch (viewType) {
+682:             case VIEW_TYPE_DIALOG_COMMUNITY:
+683:                 DialogCell dialogCell2 = new DialogCell(parentFragment, mContext, true, false, currentAccount, null);
+684:                 if (communityId != 0) {
+685:                     dialogCell2.insideCommunityList = true;
+686:                     dialogCell2.insideCommunityListNoDialog = true;
+687:                 }
+688:                 view = dialogCell2;
+689:                 break;
+690:             case VIEW_TYPE_FORWARD_TO_STORIES_CELL:
+691:             case VIEW_TYPE_DIALOG:
+692:                 if (dialogsType == DialogsActivity.DIALOGS_TYPE_ADD_USERS_TO ||
+693:                     dialogsType == DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER) {
+694:                     view = new ProfileSearchCell(mContext);
+695:                 } else {
+696:                     DialogCell dialogCell = new DialogCell(parentFragment, mContext, true, false, currentAccount, null);
+697:                     if (showOpenBotButton()) {
+698:                         dialogCell.allowBotOpenButton(true, this::onOpenBot);
+699:                     }
+700:                     dialogCell.setArchivedPullAnimation(pullForegroundDrawable);
+
+##### ./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java [925-945]
+925:         }
+926:     }
+927: 
+928:     @Override
+929:     public void onBindViewHolder(RecyclerView.ViewHolder holder, int i) {
+930:         switch (holder.getItemViewType()) {
+931:             case VIEW_TYPE_FORWARD_TO_STORIES_CELL: {
+932:                 TLRPC.Dialog nextDialog = (TLRPC.Dialog) getItem(i + 1);
+933: 
+934:                 DialogCell cell = (DialogCell) holder.itemView;
+935:                 DialogCell.CustomDialog customDialog = new DialogCell.CustomDialog();
+936:                 customDialog.name = getString(R.string.StoriesForwardTitle);
+937:                 customDialog.message = getString(R.string.StoriesForwardText);
+938: 
+939:                 cell.useSeparator = false; // nextDialog != null;
+940:                 cell.fullSeparator = false; // nextDialog != null && !nextDialog.pinned;
+941: 
+942:                 cell.setDialog(customDialog);
+943:                 cell.checkHeight();
+944:                 break;
+945:             }
+
+##### ./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java [1028-1065]
+1028:                     cell.setData(object, null, title, subtitle, isRecent, false);
+1029:                     cell.setChecked(selectedDialogs.contains(cell.getDialogId()), oldDialogId == cell.getDialogId());
+1030:                 } else {
+1031:                     DialogCell cell = (DialogCell) holder.itemView;
+1032:                     cell.isHiddenInCommunity = communityId != 0 && ChatObject.isHiddenInCommunity(currentAccount, dialog.id);
+1033:                     cell.useSeparator = false; // nextDialog != null;
+1034:                     cell.fullSeparator = false; // dialog.pinned && nextDialog != null && !nextDialog.pinned;
+1035:                     if (dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT) {
+1036:                         if (AndroidUtilities.isTablet()) {
+1037:                             cell.setDialogSelected(dialog.id == openedDialogId);
+1038:                         }
+1039:                     }
+1040:                     cell.setChecked(selectedDialogs.contains(dialog.id), false);
+1041:                     if (i == 1 && parentFragment != null && parentFragment.isReplyTo && parentFragment.replyChannelDirect != 0 && dialog.top_message == 0) {
+1042:                         MessagesController.DialogFilter filter = getCurrentFilter();
+1043:                         cell.setCustomMessage(filter == null || filter.isDefault() ? getString(R.string.ReplyDialogChannelDirectHint) : null);
+1044:                     } else if (i == 1 && parentFragment != null && parentFragment.isReplyTo && parentFragment.replyMessageAuthor != 0 && dialog.top_message == 0) {
+1045:                         MessagesController.DialogFilter filter = getCurrentFilter();
+1046:                         if (filter == null || filter.isDefault()) {
+1047:                             cell.setCustomMessage(DialogObject.getStatus(parentFragment.replyMessageAuthor));
+1048:                         } else {
+1049:                             cell.setCustomMessage(null);
+1050:                         }
+1051:                     } else if (i == 1 && parentFragment != null && dialogsType == DialogsActivity.DIALOGS_TYPE_FORWARD && parentFragment.forwardOriginalChannel != 0 && dialog.top_message == 0) {
+1052:                         MessagesController.DialogFilter filter = getCurrentFilter();
+1053:                         if (filter == null || filter.isDefault()) {
+1054:                             cell.setCustomMessage(DialogObject.getStatus(parentFragment.forwardOriginalChannel));
+1055:                         } else {
+1056:                             cell.setCustomMessage(null);
+1057:                         }
+1058:                     } else {
+1059:                         cell.setCustomMessage(null);
+1060:                     }
+1061:                     cell.setDialog(dialog, dialogsType, folderId);
+1062:                     cell.checkHeight();
+1063:                     if (cell.collapsed != collapsedView) {
+1064:                         cell.collapsed = collapsedView;
+1065:                         cell.requestLayout();
+
+##### ./TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsAdapter.java [1245-1260]
+1245:     public void setForceUpdatingContacts(boolean forceUpdatingContacts) {
+1246:         this.forceUpdatingContacts = forceUpdatingContacts;
+1247:     }
+1248: 
+1249:     @Override
+1250:     public int getItemViewType(int i) {
+1251:         return itemInternals.get(i).viewType;
+1252:     }
+1253: 
+1254:     public void moveDialogs(RecyclerListView recyclerView, int fromPosition, int toPosition) {
+1255:         ArrayList<TLRPC.Dialog> dialogs = parentFragment.getDialogsArray(currentAccount, dialogsType, folderId, false);
+1256:         int fromIndex = fixPosition(fromPosition);
+1257:         int toIndex = fixPosition(toPosition);
+1258:         TLRPC.Dialog fromDialog = dialogs.get(fromIndex);
+1259:         TLRPC.Dialog toDialog = dialogs.get(toIndex);
+1260:         if (dialogsType == 7 || dialogsType == 8) {
+
+##### ./TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java [6321-6345]
+6321:     public void checkAppUpdate(boolean force) {
+6322:         checkAppUpdate(force, null);
+6323:     }
+6324: 
+6325:     public void checkAppUpdate(boolean force, Browser.Progress progress) {
+6326:         if (!force) {
+6327:             long now = System.currentTimeMillis();
+6328:             if (Math.abs(now - SharedConfig.lastUpdateCheckTime) < TimeUnit.MINUTES.toMillis(30)
+6329:                     || Math.abs(now - ExteraConfig.getUpdateScheduleTimestamp()) < TimeUnit.HOURS.toMillis(1)) {
+6330:                 return;
+6331:             }
+6332:         }
+6333:         SharedConfig.lastUpdateCheckTime = System.currentTimeMillis();
+6334:         SharedConfig.saveConfig();
+6335:         final int accountNum = currentAccount;
+6336:         UpdaterUtils.getAppUpdate((response, error) -> {
+6337:             if (response != null) {
+6338:                 final TLRPC.TL_help_appUpdate res = response;
+6339:                 AndroidUtilities.runOnUIThread(() -> {
+6340:                     if (SharedConfig.pendingAppUpdate != null && SharedConfig.pendingAppUpdate.version.equals(res.version) && !force && !res.can_not_skip) {
+6341:                         return;
+6342:                     }
+6343:                     final boolean newVersionAvailable = SharedConfig.setNewAppVersionAvailable(res);
+6344: 
+6345:                     if (newVersionAvailable) {
+
+##### grep (?i)sectionRadius|SectionRadius|singleCornerRadius|drawSection|class SectionsAdapter|setSections in RecyclerListView.java
+162: private boolean skipDrawSection = false;
+335: public abstract static class SectionsAdapter extends FastScrollAdapter {
+1655: protected void drawSectionBackground(Canvas canvas, int fromAdapterPosition, int toAdapterPosition, int color) {
+1656: drawSectionBackground(canvas, fromAdapterPosition, toAdapterPosition, color, 0, 0);
+1658: protected void drawSectionBackground(Canvas canvas, int fromAdapterPosition, int toAdapterPosition, int color, int topMargin, int bottomMargin) {
+1690: float radius = getSingleSectionRadius(AndroidUtilities.rectTmp);
+2478: public void setSectionsType(@SectionsType int type) {
+2836: //        drawSectionsBackgrounds(canvas);
+2848: if (skipDrawSection) {
+2896: public void setSkipDrawSection(boolean skipDrawSection) {
+2897: this.skipDrawSection = skipDrawSection;
+3434: private Utilities.Callback5<Canvas, RectF, Float, Float, Float> drawSectionBackground;
+3436: private float sectionRadius;
+3437: private float[] sectionRadiusTop, sectionRadiusBottom;
+3481: public void setSectionsOverscanTop(int overscanTop) {
+3489: return applyPaddingToSections ? getPaddingTop() : -sectionRadius - sectionsOverscanTop;
+3496: return applyPaddingToSections ? getHeight() - getPaddingBottom() : getHeight() + sectionRadius;
+3504: /** The redesigned simple screens are the only ones without it, see {@link #setCaptureSectionsDecoratorAllowed}, {@link #setSectionsDrawBackground}. */
+3549: this.sectionRadius = 0;
+3550: this.sectionRadiusTop = null;
