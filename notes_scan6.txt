@@ -1,0 +1,418 @@
+
+======================================================================
+Pinned / закреп: файлы и упоминания
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:688: private final BackupImageView[] pinnedMessageImageView = new BackupImageView[2];
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:924: private int pinnedImageSize;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:925: private int pinnedImageCacheType;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:926: private boolean pinnedImageHasBlur;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:927: private TLRPC.PhotoSize pinnedImageLocation;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:928: private TLRPC.PhotoSize pinnedImageThumbLocation;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:929: private TLObject pinnedImageLocationObject;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12573: pinnedMessageImageView[a] = new BackupImageView(getContext()) {
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12606: pinnedMessageImageView[a].setBlurAllowed(true);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12607: pinnedMessageImageView[a].setRoundRadius(AndroidUtilities.dp(6));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12608: pinnedMessageView.addView(pinnedMessageImageView[a], LayoutHelper.createFrame(32, 32, Gravity.TOP | Gravity.LEFT, 22, 8, 0, 0));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12613: pinnedMessageImageView[a].setVisibility(View.INVISIBLE);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12617: pinnedListButton = new ImageView(getContext());
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12618: pinnedListButton.setImageResource(R.drawable.msg_pinnedlist);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12620: pinnedListButton.setScaleType(ImageView.ScaleType.CENTER);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12634: closePinned = new ImageView(getContext());
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12635: closePinned.setImageResource(R.drawable.ic_close_white);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12637: closePinned.setScaleType(ImageView.ScaleType.CENTER);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:12645: pinnedProgress.setStrokeWidth(2f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31163: pinnedImageLocation = null;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31164: pinnedImageLocationObject = null;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31165: pinnedImageHasBlur = false;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31167: pinnedMessageImageView[0].setImageBitmap(null);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31168: pinnedMessageImageView[0].setVisibility(View.INVISIBLE);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31173: pinnedMessageImageView[1].setRoundRadius(AndroidUtilities.dp(16));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31175: pinnedMessageImageView[1].setRoundRadius(AndroidUtilities.dp(6));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31177: pinnedImageHasBlur = pinnedMessageObject.hasMediaSpoilers();
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31178: pinnedImageSize = size;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31179: pinnedImageCacheType = cacheType;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31180: pinnedImageLocation = photoSize;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31181: pinnedImageThumbLocation = thumbPhotoSize;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31182: pinnedImageLocationObject = photoSizeObject;
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31183: pinnedMessageImageView[1].setImage(ImageLocation.getForObject(pinnedImageLocation, photoSizeObject), "50_50", ImageLocation.getForObject(thumbPhotoSize, photoSizeObject), "50_50_b", null, size, cacheT
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31184: pinnedMessageImageView[1].setVisibility(View.VISIBLE);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31185: pinnedMessageImageView[1].setHasBlur(pinnedImageHasBlur);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31187: pinnedMessageImageView[1].setAlpha(0.0f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31443: pinnedMessageImageView[0].setAlpha(1f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31444: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[0], View.ALPHA, 1.0f, 0.0f));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31445: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[0], View.SCALE_X, 1.0f, 0.7f));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31446: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[0], View.SCALE_Y, 1.0f, 0.7f));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31448: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[1], View.ALPHA, 0.0f, 1.0f));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31449: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[1], View.SCALE_X, 0.7f, 1.0f));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31450: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[1], View.SCALE_Y, 0.7f, 1.0f));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31461: pinnedMessageImageView[1].setAlpha(1.0f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31463: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[1], View.ALPHA, 0.0f, 1.0f));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31464: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[0], View.ALPHA, 1.0f, 0.0f));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31466: animateImage = pinnedMessageImageView[1];
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31467: animators2.add(ObjectAnimator.ofFloat(pinnedMessageImageView[1], View.TRANSLATION_Y, AndroidUtilities.dp(3), AndroidUtilities.dp(-2)));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31470: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[1], View.TRANSLATION_Y, AndroidUtilities.dp(animateToNext == 2 ? 3 : -3), 0.0f));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31472: animators.add(ObjectAnimator.ofFloat(pinnedMessageImageView[0], View.TRANSLATION_Y, 0.0f, AndroidUtilities.dp(animateToNext == 2 ? -3 : 3)));
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31483: pinnedMessageImageView[1].setTranslationY(0);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31567: pinnedMessageImageView[1].setAlpha(1.0f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31568: pinnedMessageImageView[1].setScaleX(1f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31569: pinnedMessageImageView[1].setScaleY(1f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31570: pinnedMessageImageView[0].setAlpha(1.0f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31571: pinnedMessageImageView[0].setScaleX(1f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31572: pinnedMessageImageView[0].setScaleY(1f);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31585: pinnedMessageImageView[1].setImageBitmap(null);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31586: pinnedMessageImageView[1].setVisibility(View.INVISIBLE);
+./TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java:31588: BackupImageView backupImageView = pinnedMessageImageView[1];
+
+======================================================================
+Рисование строк диалогов (DialogsActivity/DialogCell/DialogsAdapter): pinned + rounded + section
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:2247: parentPage.pullForegroundDrawable.setWillDraw(parentPage.archivePullViewState != ARCHIVE_ITEM_STATE_PINNED);
+./TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java:4819: viewPage.pullForegroundDrawable.setWillDraw(viewPage.archivePullViewState != ARCHIVE_ITEM_STATE_PINNED);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:989: reorderIconProgress = getIsPinned() && drawReorder ? 1.0f : 0.0f;
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:1044: reorderIconProgress = getIsPinned() && drawReorder ? 1.0f : 0.0f;
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:2671: pinLeft = getMeasuredWidth() - Theme.dialogs_pinnedDrawable.getIntrinsicWidth() - dp(14);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4214: Theme.dialogs_pinnedPaint.setColor(backgroundColor);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4239: Theme.dialogs_pinnedPaint.setColor(revealBackgroundColor);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4315: Theme.dialogs_pinnedPaint.setColor(AndroidUtilities.getOffsetColor(0, Theme.getColor(Theme.key_chats_pinnedOverlay, resourcesProvider), archiveBackgroundProgress, 1.0f));
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4318: } else if (getIsPinned() || drawPinBackground) {
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4350: Theme.dialogs_pinnedPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4353: canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_pinnedPaint);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4360: Theme.dialogs_pinnedPaint.setColor(AndroidUtilities.getOffsetColor(0, Theme.getColor(Theme.key_chats_pinnedOverlay, resourcesProvider), archiveBackgroundProgress, 1.0f));
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4362: // canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_pinnedPaint);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4363: } else if (getIsPinned() || drawPinBackground) {
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4366: // canvas.drawRoundRect(rect, cornersRadius, cornersRadius, Theme.dialogs_pinnedPaint);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4453: Theme.dialogs_pinnedDrawable2Accent:
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:4454: Theme.dialogs_pinnedDrawable2;
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:5137: Theme.dialogs_pinnedPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:5138: canvas.drawRect(0, 0, getMeasuredWidth(), topClip * clipProgress, Theme.dialogs_pinnedPaint);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:5139: canvas.drawRect(0, getMeasuredHeight() - (int) (bottomClip * clipProgress), getMeasuredWidth(), getMeasuredHeight(), Theme.dialogs_pinnedPaint);
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:5770: if (!getIsPinned() && reordering || drawReorder == reordering) {
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:6650: lastDrawnPinned == drawPin &&
+./TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java:6685: lastDrawnPinned = drawPin;
+
+======================================================================
+Файлы с Pinned в имени
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/ui/Components/PinnedLineView.java (302 lines)
+
+======================================================================
+exteragram preferences: settings про dialogs/pinned
+======================================================================
+./TMessagesProj/src/main/java/com/exteragram/messenger/ExteraConfig.kt:476: var pinnedPlugins by StringSetPref(emptySet())
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:63: private var pinnedHeader: View? = null
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:68: protected open val pinnedHeaderHeight = 48f
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:69: protected open val pinnedHeaderMargin = 7f
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:70: protected open val pinnedHeaderGap = 4f
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:71: protected open val pinnedHeaderInset: Float
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:72: get() = pinnedHeaderHeight + pinnedHeaderGap + 4.5f
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:73: private var pinnedHeaderVisibility = 1f
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:74: private var pinnedHeaderVisible = true
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:75: private var pinnedHeaderAnimator: ValueAnimator? = null
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:115: pinnedHeader = createPinnedHeader(context, simpleGlass.factory)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:122: setPadding(0, getListTopPadding(topInset) + getPinnedHeaderOffset(), 0, 0)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:143: pinnedHeader?.let {
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:144: setPinnedHeaderVisibility(pinnedHeaderVisibility)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:145: contentView.addView(it, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, pinnedHeaderHeight, Gravity.TOP, pinnedHeaderMargin, 0f, pinnedHeaderMargin, 0f))
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:146: updatePinnedHeaderPosition()
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:171: val height = actionBar.measuredHeight + getPinnedHeaderOffset()
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:189: AndroidUtilities.statusBarHeight + ActionBar.getCurrentActionBarHeight() + getPinnedHeaderOffset()
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:344: setPadding(0, getListTopPadding(top) + getPinnedHeaderOffset(), 0, bottom)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:347: updatePinnedHeaderPosition()
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:353: protected open fun createPinnedHeader(context: Context, glassFactory: BlurredBackgroundDrawableViewFactory): View? = null
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:355: protected fun getPinnedHeaderOffset(): Int =
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:356: if (pinnedHeader != null) (dp(pinnedHeaderInset) * pinnedHeaderVisibility).roundToInt() else 0
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:358: protected fun setPinnedHeaderVisible(visible: Boolean, animated: Boolean) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:359: if (pinnedHeaderVisible == visible && (animated || pinnedHeaderAnimator == null)) return
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:360: pinnedHeaderVisible = visible
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:361: pinnedHeaderAnimator?.cancel()
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:362: pinnedHeaderAnimator = null
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:365: setPinnedHeaderVisibility(target)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:368: pinnedHeaderAnimator = ValueAnimator.ofFloat(pinnedHeaderVisibility, target).apply {
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:369: addUpdateListener { animation -> setPinnedHeaderVisibility(animation.animatedValue as Float) }
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:376: private fun setPinnedHeaderVisibility(visibility: Float) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:377: pinnedHeaderVisibility = visibility
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:378: val header = pinnedHeader ?: return
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:386: listView.setPadding(0, getListTopPadding(topInset) + getPinnedHeaderOffset(), 0, listView.paddingBottom)
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:388: updatePinnedHeaderPosition()
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:392: private fun updatePinnedHeaderPosition() {
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/BasePreferencesActivity.kt:393: pinnedHeader?.translationY = getListTopPadding(topInset) + dp(pinnedHeaderGap) - (1f - pinnedHeaderVisibility) * dp(pinnedHeaderHeight)
+./TMessagesProj/src/main/java/com/exteragram/messenger/icons/BaseIconPacks.kt:454: put(R.drawable.msg_pinnedlist, R.drawable.msg_pinnedlist_solar)
+./TMessagesProj/src/main/java/com/exteragram/messenger/icons/BaseIconPacks.kt:1101: put(R.drawable.msg_pinnedlist, R.drawable.msg_pinnedlist_remix)
+
+======================================================================
+ОБНОВЛЕНИЯ: версия и подпись (build.gradle, gradle.properties)
+======================================================================
+./gradle.properties:14: APP_VERSION_CODE=7303
+./gradle.properties:15: APP_VERSION_NAME=13.2.2
+./TMessagesProj/build.gradle:99: applicationId = APP_PACKAGE
+./TMessagesProj/build.gradle:100: versionCode = Integer.parseInt(APP_VERSION_CODE)
+./TMessagesProj/build.gradle:103: versionName = APP_VERSION_NAME
+./TMessagesProj/build.gradle:112: buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'
+./TMessagesProj/build.gradle:143: checkReleaseBuilds false
+./TMessagesProj/build.gradle:159: signingConfigs {
+./TMessagesProj/build.gradle:160: release {
+./TMessagesProj/build.gradle:161: storeFile file("config/exteraGram.jks")
+./TMessagesProj/build.gradle:163: keyAlias localProperties.getProperty("SIGNING_KEY_ALIAS")
+./TMessagesProj/build.gradle:179: debug {
+./TMessagesProj/build.gradle:180: debuggable false
+./TMessagesProj/build.gradle:181: jniDebuggable false
+./TMessagesProj/build.gradle:182: signingConfig signingConfigs.release
+./TMessagesProj/build.gradle:187: buildConfigField "String", "BUILD_VERSION_STRING", "\"$APP_VERSION_NAME\""
+./TMessagesProj/build.gradle:188: buildConfigField "boolean", "DEBUG_VERSION", "true"
+./TMessagesProj/build.gradle:190: matchingFallbacks = ['release']
+./TMessagesProj/build.gradle:193: release {
+./TMessagesProj/build.gradle:194: jniDebuggable false
+./TMessagesProj/build.gradle:195: signingConfig signingConfigs.release
+./TMessagesProj/build.gradle:200: ndk.debugSymbolLevel = 'FULL'
+./TMessagesProj/build.gradle:201: buildConfigField "String", "BUILD_VERSION_STRING", "\"$APP_VERSION_NAME\""
+./TMessagesProj/build.gradle:202: buildConfigField "boolean", "DEBUG_VERSION", "false"
+./TMessagesProj/build.gradle:225: buildConfigField "int", "EXTERA_ANALYZER_APP_VERSION_CODE", APP_VERSION_CODE
+./TMessagesProj/build.gradle:238: ext.abiVersionCode = config[1]
+./TMessagesProj/build.gradle:246: sourceSets.release.manifest.srcFile 'config/release/AndroidManifest.xml'
+./TMessagesProj/build.gradle:247: ext.abiVersionCode = 9
+./TMessagesProj/build.gradle:255: sourceSets.debug.manifest.srcFile 'config/debug/AndroidManifest.xml'
+./TMessagesProj/build.gradle:256: ext.abiVersionCode = 9
+./TMessagesProj/build.gradle:281: def shouldEnable = (isBeta && (buildTypeName == "debug" || buildTypeName == "benchmarkDebug" || buildTypeName == "nonMinifiedRelease")) ||
+./TMessagesProj/build.gradle:282: (!isBeta && (buildTypeName == "debug" || buildTypeName == "release" || buildTypeName == "benchmarkRelease" || buildTypeName == "nonMinifiedRelease"))
+./TMessagesProj/build.gradle:296: def abiVersionCode = abiConfig.containsKey(apiFlavorName) ? abiConfig[apiFlavorName][1] : 9
+./TMessagesProj/build.gradle:297: def baseVersionCode = android.defaultConfig.versionCode
+./TMessagesProj/build.gradle:301: output.versionCode.set(baseVersionCode * (isPmBuild == "true" ? 100 : 10) + abiVersionCode)
+
+======================================================================
+BuildVars version lines
+======================================================================
+./TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java:55: BUILD_VERSION = BuildConfig.VERSION_CODE;
+./TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java:56: BUILD_VERSION_STRING = BuildConfig.VERSION_NAME;
+./TMessagesProj/src/main/java/org/telegram/tgnet/TLRPC.java:4752: app_version = stream.readString(exception);
+./TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java:764: session.app_version = "";
+./TMessagesProj/src/main/java/org/telegram/ui/SessionsActivity.java:767: session.app_version = pInfo.versionName + " (" + pInfo.versionCode + ")";
+
+======================================================================
+Существующая проверка обновлений в форке
+======================================================================
+./TMessagesProj/src/main/java/com/exteragram/messenger/adblock/backend/ScriptletsManager.java:46: private static final String BASE_URL = "https://raw.githubusercontent.com/gorhill/uBlock/master/src/web_accessible_resources/";
+./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/MainPreferencesActivity.kt:119: PreferenceItem.HEADER_CELL -> if (!BuildVars.PM_BUILD) (parentActivity as? LaunchActivity)?.checkAppUpdate(true)
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:65: if (SharedConfig.isAppUpdateAvailable()) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:67: String fileName = FileLoader.getAttachFileName(SharedConfig.pendingAppUpdate.document);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:73: updateTextView.setText(LocaleController.formatString(R.string.AppUpdateDownloading, (int) (loadProgress * 100)));
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:88: if (!SharedConfig.isAppUpdateAvailable()) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:92: FileLoader.getInstance(currentAccount).loadFile(SharedConfig.pendingAppUpdate.document, "update", FileLoader.PRIORITY_NORMAL, 1);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:93: updateAppUpdateViews(currentAccount,  true);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:95: FileLoader.getInstance(currentAccount).cancelLoadFile(SharedConfig.pendingAppUpdate.document);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:96: updateAppUpdateViews(currentAccount, true);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:98: AndroidUtilities.openForView(SharedConfig.pendingAppUpdate.document, activity);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:127: updateTextView.setText(LocaleController.getString(R.string.AppUpdateBeta), false);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:143: public void updateAppUpdateViews(int currentAccount, boolean animated) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:147: if (SharedConfig.isAppUpdateAvailable()) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:150: String fileName = FileLoader.getAttachFileName(SharedConfig.pendingAppUpdate.document);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:151: File path = FileLoader.getInstance(currentAccount).getPathToAttach(SharedConfig.pendingAppUpdate.document, true);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:155: setUpdateText(LocaleController.getString(R.string.AppUpdateNow), animated);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:162: setUpdateText(LocaleController.formatString(R.string.AppUpdateDownloading, (int) ((p != null ? p : 0.0f) * 100)), animated);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:166: setUpdateText(LocaleController.getString(R.string.AppUpdate), animated);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java:170: updateSizeTextView.setText(showSize ? AndroidUtilities.formatFileSize(SharedConfig.pendingAppUpdate.document.size) : null, animated);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:65: protected final TLRPC.TL_help_appUpdate appUpdate;
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:81: public UpdateAppAlertDialog(Activity context, TLRPC.TL_help_appUpdate update, int account) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:83: this.appUpdate = update;
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:182: if (appUpdate.sticker != null) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:184: SvgHelper.SvgDrawable svgThumb = DocumentObject.getSvgThumb(appUpdate.sticker.thumbs, Theme.key_windowBackgroundGray, 1.0f);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:185: TLRPC.PhotoSize thumb = FileLoader.getClosestPhotoSizeWithSize(appUpdate.sticker.thumbs, 90);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:186: ImageLocation imageLocation = ImageLocation.getForDocument(thumb, appUpdate.sticker);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:189: imageView.setImage(ImageLocation.getForDocument(appUpdate.sticker), "250_250", svgThumb, 0, "update");
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:191: imageView.setImage(ImageLocation.getForDocument(appUpdate.sticker), "250_250", imageLocation, null, 0, "update");
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:210: messageTextView.setText(LocaleController.formatString(R.string.AppUpdateVersionAndSize, appUpdate.version, AndroidUtilities.formatFileSize(appUpdate.document.size)));
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:220: if (TextUtils.isEmpty(appUpdate.text)) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:221: changelogTextView.setText(AndroidUtilities.replaceTags(LocaleController.getString(R.string.AppUpdateChangelogEmpty)));
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:223: SpannableStringBuilder builder = new SpannableStringBuilder(appUpdate.text);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:279: scheduleButton.setText(LocaleController.getString(R.string.AppUpdateRemindMeLater), false);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:289: File path = FileLoader.getInstance(currentAccount).getPathToAttach(SharedConfig.pendingAppUpdate.document, true);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:290: return path.exists() ? LocaleController.getString(R.string.AppUpdateNow) : LocaleController.getString(R.string.AppUpdateDownloadNow);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:298: File path = FileLoader.getInstance(currentAccount).getPathToAttach(SharedConfig.pendingAppUpdate.document, true);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:300: ApplicationLoader.applicationLoaderInstance.openApkInstall((Activity) getContext(), SharedConfig.pendingAppUpdate.document);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:302: FileLoader.getInstance(accountNum).loadFile(appUpdate.document, "update", FileLoader.PRIORITY_NORMAL, 1);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java:344: int headerTop = location[1] - child.getTop() + AndroidUtilities.dp(appUpdate.sticker != null ? 8 : 16);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java:72: public class UpdaterUtils {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java:77: public static void getAppUpdate(Utilities.Callback2<TLRPC.TL_help_appUpdate, TLRPC.TL_error> callback) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java:84: TLRPC.TL_help_appUpdate update = parseUpdateResponse(res);
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java:96: private static TLRPC.TL_help_appUpdate parseUpdateResponse(TLRPC.messages_Messages res) {
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java:97: TLRPC.TL_help_appUpdate update = new TLRPC.TL_help_appUpdate();
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java:232: var action = UpdaterUtils.class.getName();
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java:275: ContextCompat.registerReceiver(context, receiver, new IntentFilter(UpdaterUtils.class.getName()), ContextCompat.RECEIVER_NOT_EXPORTED);
+./TMessagesProj/src/main/java/com/exteragram/messenger/pillstack/custom/CustomPillTemplates.java:50: list.add(new Template(GITHUB, R.string.CustomPillTemplateGitHub, "api.github.com", "pillstack_github", IconBackgroundColors.GRAY.name()));
+./TMessagesProj/src/main/java/com/exteragram/messenger/pillstack/custom/CustomPillTemplates.java:88: spec.url = "https://api.github.com/repos/DrKLO/Telegram";
+./TMessagesProj/src/main/java/org/telegram/messenger/NotificationCenter.java:333: public static final int appUpdateAvailable = totalEvents++;
+
+======================================================================
+Файлы Updater/Update
+======================================================================
+./TMessagesProj/src/lite/java/com/exteragram/messenger/plugins/PythonSdkUpdateDebug.kt (24 lines)
+./TMessagesProj/src/lite/java/com/exteragram/messenger/plugins/analyzer/AnalyzerUpdateDebug.kt (32 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateLayout.java (205 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdateAppAlertDialog.java (353 lines)
+./TMessagesProj/src/main/java/com/exteragram/messenger/updater/UpdaterUtils.java (396 lines)
+./TMessagesProj/src/full/java/com/exteragram/messenger/plugins/PythonSdkUpdateDebug.kt (34 lines)
+./TMessagesProj/src/full/java/com/exteragram/messenger/plugins/analyzer/AnalyzerUpdater.kt (220 lines)
+./TMessagesProj/src/full/java/com/exteragram/messenger/plugins/analyzer/AnalyzerUpdate.kt (319 lines)
+./TMessagesProj/src/full/java/com/exteragram/messenger/plugins/analyzer/AnalyzerUpdateLedger.kt (74 lines)
+./TMessagesProj/src/full/java/com/exteragram/messenger/plugins/analyzer/AnalyzerUpdateDebug.kt (43 lines)
+./TMessagesProj/src/full/java/com/exteragram/messenger/plugins/updates/TelegramUpdateSource.kt (97 lines)
+./TMessagesProj/src/full/java/com/exteragram/messenger/plugins/ui/components/PluginUpdateAlert.kt (80 lines)
+./TMessagesProj/src/full/java/com/exteragram/messenger/plugins/ui/components/PythonSdkUpdateAlert.kt (109 lines)
+./TMessagesProj/src/full/java/com/exteragram/messenger/plugins/ui/components/AnalyzerUpdateAlert.kt (47 lines)
+
+======================================================================
+Манифест: REQUEST_INSTALL_PACKAGES, FileProvider
+======================================================================
+./TMessagesProj/src/main/AndroidManifest.xml:63: <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+./TMessagesProj/src/main/AndroidManifest.xml:573: android:name="androidx.core.content.FileProvider"
+./TMessagesProj/src/main/AndroidManifest.xml:574: android:authorities="${applicationId}.provider"
+./TMessagesProj/src/main/AndroidManifest.xml:578: android:name="android.support.FILE_PROVIDER_PATHS"
+./TMessagesProj/src/main/AndroidManifest.xml:579: android:resource="@xml/provider_paths"/>
+./TMessagesProj/src/main/AndroidManifest.xml:583: android:authorities="${applicationId}.notification_image_provider"
+./TMessagesProj/src/main/AndroidManifest.xml:590: android:authorities="${applicationId}.icon_pack_provider"
+./TMessagesProj/src/main/AndroidManifest.xml:595: android:authorities="${applicationId}.call_sound_provider"
+
+======================================================================
+WORKFLOW build5.yml (полностью)
+======================================================================
+name: Build APK 5
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install SDK and NDK
+        run: |
+          SDKM=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.22.1"
+      - name: Fix google-services.json package
+        run: |
+          sed -i -E 's/("package_name"[[:space:]]*:[[:space:]]*")[^"]+"/\1com.rynulugram.messenger"/' TMessagesProj/google-services.json
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - name: Replace app icon
+        run: |
+          IM=$(command -v magick || command -v convert)
+          D=TMessagesProj/src/main/res-appicons
+          gen() {
+            dir=$1; leg=$2; adp=$3
+            mkdir -p $D/$dir
+            rm -f $D/$dir/ic_launcher_beta.webp $D/$dir/ic_launcher_beta_background.webp $D/$dir/ic_launcher_beta_foreground.webp
+            $IM icon.png -resize ${leg}x${leg} -background black -gravity center -extent ${leg}x${leg} -alpha remove -alpha off $D/$dir/ic_launcher_beta.png
+            $IM -size ${adp}x${adp} xc:black $D/$dir/ic_launcher_beta_background.png
+            inner=$((adp*60/100))
+            $IM icon.png -resize ${inner}x${inner} -background none -gravity center -extent ${adp}x${adp} $D/$dir/ic_launcher_beta_foreground.png
+          }
+          gen mipmap-mdpi 48 108
+          gen mipmap-hdpi 72 162
+          gen mipmap-xhdpi 96 216
+          gen mipmap-xxhdpi 144 324
+          gen mipmap-xxxhdpi 192 432
+      - name: Create keystore and API_KEYS
+        run: |
+          KS_PASS=$(openssl rand -hex 12)
+          mkdir -p TMessagesProj/config
+          keytool -genkeypair -keystore TMessagesProj/config/exteraGram.jks -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=rynulu"
+          cat > API_KEYS <<EOF
+          APP_ID = ${{ secrets.APP_ID }}
+          APP_HASH = "${{ secrets.APP_HASH }}"
+          MAPS_V2_API = none
+          SIGNING_KEY_PASSWORD = $KS_PASS
+          SIGNING_KEY_ALIAS = mykey
+          SIGNING_KEY_STORE_PASSWORD = $KS_PASS
+          EOF
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew :TMessagesProj:assembleFullArm64Debug --no-daemon
+      - name: Rename APK to rynuluGram
+        run: |
+          find TMessagesProj/build/outputs/apk -name "*.apk" | while read -r f; do
+            d=$(dirname "$f"); b=$(basename "$f")
+            n=$(echo "$b" | sed 's/[eE]xteraGram/rynuluGram/g')
+            if [ "$b" != "$n" ]; then mv "$f" "$d/$n"; fi
+          done
+          find TMessagesProj/build/outputs/apk -name "*.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rynuluGram-apk
+          path: TMessagesProj/build/outputs/apk/**/*.apk
+
+
+======================================================================
+Другие build*.yml: имена и шаги upload/release/sign
+======================================================================
+## ./.github/workflows/build5.yml
+   name: Build APK 5
+         - name: Create keystore and API_KEYS
+             keytool -genkeypair -keystore TMessagesProj/config/exteraGram.jks -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypas
+             APP_ID = ${{ secrets.APP_ID }}
+             APP_HASH = "${{ secrets.APP_HASH }}"
+             SIGNING_KEY_PASSWORD = $KS_PASS
+             SIGNING_KEY_ALIAS = mykey
+             SIGNING_KEY_STORE_PASSWORD = $KS_PASS
+         - name: Rename APK to rynuluGram
+             find TMessagesProj/build/outputs/apk -name "*.apk" | while read -r f; do
+             find TMessagesProj/build/outputs/apk -name "*.apk"
+         - uses: actions/upload-artifact@v4
+             name: rynuluGram-apk
+             path: TMessagesProj/build/outputs/apk/**/*.apk
+## ./.github/workflows/build3.yml
+   name: Build APK 3
+         - name: Create keystore and API_KEYS
+             keytool -genkeypair -keystore TMessagesProj/config/exteraGram.jks -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypas
+             APP_ID = ${{ secrets.APP_ID }}
+             APP_HASH = "${{ secrets.APP_HASH }}"
+             SIGNING_KEY_PASSWORD = $KS_PASS
+             SIGNING_KEY_ALIAS = mykey
+             SIGNING_KEY_STORE_PASSWORD = $KS_PASS
+         - uses: actions/upload-artifact@v4
+             name: rynuluGram-apk
+             path: TMessagesProj/build/outputs/apk/**/*.apk
+## ./.github/workflows/build4.yml
+   name: Build APK 4
+         - name: Create keystore and API_KEYS
+             keytool -genkeypair -keystore TMessagesProj/config/exteraGram.jks -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypas
+             APP_ID = ${{ secrets.APP_ID }}
+             APP_HASH = "${{ secrets.APP_HASH }}"
+             SIGNING_KEY_PASSWORD = $KS_PASS
+             SIGNING_KEY_ALIAS = mykey
+             SIGNING_KEY_STORE_PASSWORD = $KS_PASS
+         - uses: actions/upload-artifact@v4
+             name: rynuluGram-apk
+             path: TMessagesProj/build/outputs/apk/**/*.apk
+## ./.github/workflows/build.yml
+   name: Build APK 2
+         - name: Create keystore and API_KEYS
+             keytool -genkeypair -keystore TMessagesProj/config/exteraGram.jks -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypas
+             APP_ID = ${{ secrets.APP_ID }}
+             APP_HASH = "${{ secrets.APP_HASH }}"
+             SIGNING_KEY_PASSWORD = $KS_PASS
+             SIGNING_KEY_ALIAS = mykey
+             SIGNING_KEY_STORE_PASSWORD = $KS_PASS
+         - uses: actions/upload-artifact@v4
+             name: rynuluGram-apk
+             path: TMessagesProj/build/outputs/apk/**/*.apk
+## ./.github/workflows/build2.yml
+   name: Build APK 2
+         - name: Create keystore and API_KEYS
+             keytool -genkeypair -keystore TMessagesProj/config/exteraGram.jks -alias mykey -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KS_PASS" -keypas
+             APP_ID = ${{ secrets.APP_ID }}
+             APP_HASH = "${{ secrets.APP_HASH }}"
+             SIGNING_KEY_PASSWORD = $KS_PASS
+             SIGNING_KEY_ALIAS = mykey
+             SIGNING_KEY_STORE_PASSWORD = $KS_PASS
+         - uses: actions/upload-artifact@v4
+             name: rynuluGram-apk
+             path: TMessagesProj/build/outputs/apk/**/*.apk
