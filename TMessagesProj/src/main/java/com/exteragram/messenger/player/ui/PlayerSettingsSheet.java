@@ -99,16 +99,6 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
     private static final int ID_LYRICS_PROVIDER = 100;
     private static final int ID_YANDEX_CANVAS = 13;
     private static final int ID_YANDEX_LOGOUT = 14;
-    private static final int ID_SLIDE_ENABLED = 201;
-    private static final int ID_SLIDE_REPEAT = 202;
-    private static final int ID_SLIDE_PREV = 203;
-    private static final int ID_SLIDE_NEXT = 204;
-    private static final int ID_SLIDE_MORE = 205;
-    private static final int ID_SLIDE_TIMES = 206;
-    private static final int ID_SLIDE_HAPTIC = 207;
-    private static final int ID_SLIDE_COMPACT = 208;
-    private static final int ID_SLIDE_AUTO = 209;
-    private static final int ID_SLIDE_BG = 210;
     private static final long EXPAND_DURATION_MS = 350;
     private static final long COLORS_DURATION_MS = 350;
 
@@ -351,25 +341,6 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
             delegate.onLyricsSubtitleChanged();
         }));
         items.add(UItem.asShadow(getString(R.string.PlayerLyricsSubtitleInfo)));
-        items.add(UItem.asHeader("Выдвижной плеер"));
-        final boolean slide = ExteraConfig.getSlidePlayerEnabled();
-        items.add(UItem.asCheck(ID_SLIDE_ENABLED, "Выдвижной плеер", "Полоска на мини-плеере: потяните вниз", true).setChecked(slide));
-        if (slide) {
-            items.add(UItem.asRoundCheckbox(ID_SLIDE_REPEAT, "Кнопка «Повтор»").setChecked(ExteraConfig.getSlidePlayerRepeat()).pad());
-            items.add(UItem.asRoundCheckbox(ID_SLIDE_PREV, "Кнопка «Предыдущий трек»").setChecked(ExteraConfig.getSlidePlayerPrev()).pad());
-            items.add(UItem.asRoundCheckbox(ID_SLIDE_NEXT, "Кнопка «Следующий трек»").setChecked(ExteraConfig.getSlidePlayerNext()).pad());
-            items.add(UItem.asRoundCheckbox(ID_SLIDE_MORE, "Кнопка меню ⋮").setChecked(ExteraConfig.getSlidePlayerMore()).pad());
-            items.add(UItem.asCheck(ID_SLIDE_TIMES, "Тайминги", "Текущее время и длительность трека", true).setChecked(ExteraConfig.getSlidePlayerTimes()));
-            items.add(UItem.asCheck(ID_SLIDE_HAPTIC, "Вибрация", "При раскрытии, сворачивании и нажатиях", true).setChecked(ExteraConfig.getSlidePlayerHaptic()));
-            items.add(UItem.asCheck(ID_SLIDE_COMPACT, "Компактная карточка", "Ниже ряд кнопок", true).setChecked(ExteraConfig.getSlidePlayerCompact()));
-            items.add(UItem.asShadow(null));
-            items.add(UItem.asHeader("Автосворачивание"));
-            items.add(UItem.asSlideView(ID_SLIDE_AUTO, new String[]{"Выкл", "5 с", "10 с", "20 с"}, ExteraConfig.getSlidePlayerAutoCollapse(), index -> ExteraConfig.setSlidePlayerAutoCollapse(index)));
-            items.add(UItem.asShadow(null));
-            items.add(UItem.asHeader("Фон панели"));
-            items.add(UItem.asSlideView(ID_SLIDE_BG, new String[]{"Обычный", "Градиент", "Обложка"}, ExteraConfig.getSlidePlayerBackground(), index -> ExteraConfig.setSlidePlayerBackground(index)));
-        }
-        items.add(UItem.asShadow(null));
     }
 
     private void onItemClick(UItem item, View view) {
@@ -465,44 +436,6 @@ public class PlayerSettingsSheet extends BottomSheetWithRecyclerListView {
                 ExteraConfig.setPlayerParticles(enabled);
                 setChecked(view, enabled);
                 delegate.onRhythmBackgroundChanged();
-                break;
-            }
-            case ID_SLIDE_ENABLED:
-                ExteraConfig.setSlidePlayerEnabled(!ExteraConfig.getSlidePlayerEnabled());
-                adapter.update(true);
-                break;
-            case ID_SLIDE_REPEAT:
-                ExteraConfig.setSlidePlayerRepeat(!ExteraConfig.getSlidePlayerRepeat());
-                adapter.update(true);
-                break;
-            case ID_SLIDE_PREV:
-                ExteraConfig.setSlidePlayerPrev(!ExteraConfig.getSlidePlayerPrev());
-                adapter.update(true);
-                break;
-            case ID_SLIDE_NEXT:
-                ExteraConfig.setSlidePlayerNext(!ExteraConfig.getSlidePlayerNext());
-                adapter.update(true);
-                break;
-            case ID_SLIDE_MORE:
-                ExteraConfig.setSlidePlayerMore(!ExteraConfig.getSlidePlayerMore());
-                adapter.update(true);
-                break;
-            case ID_SLIDE_TIMES: {
-                final boolean enabled = !ExteraConfig.getSlidePlayerTimes();
-                ExteraConfig.setSlidePlayerTimes(enabled);
-                setChecked(view, enabled);
-                break;
-            }
-            case ID_SLIDE_HAPTIC: {
-                final boolean enabled = !ExteraConfig.getSlidePlayerHaptic();
-                ExteraConfig.setSlidePlayerHaptic(enabled);
-                setChecked(view, enabled);
-                break;
-            }
-            case ID_SLIDE_COMPACT: {
-                final boolean enabled = !ExteraConfig.getSlidePlayerCompact();
-                ExteraConfig.setSlidePlayerCompact(enabled);
-                setChecked(view, enabled);
                 break;
             }
             case ID_LYRICS_ONLINE:
