@@ -108,12 +108,15 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         CHAT_CARDS_BLUR,
         RG_UPDATE_AUTO,
         RG_UPDATE_DAYS,
-        RG_UPDATE_NOW;
+        RG_UPDATE_NOW,
+        CHAT_CARDS_UNDER,
+        CHAT_CARDS_ALPHA;
 
         val id: Int = ordinal + 1
     }
 
     private lateinit var titles: Array<CharSequence>
+    private val rgUnderNames: Array<CharSequence> = arrayOf("Серый по теме", "Белый по теме", "Свой цвет…", "Картинка из галереи")
     private val rgIntervalNames: Array<CharSequence> = arrayOf("Раз в 2 дня", "Раз в 4 дня", "Раз в 7 дней")
     private lateinit var tabIconsOptions: Array<CharSequence>
     private lateinit var tabCounterModes: Array<CharSequence>
@@ -258,6 +261,8 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(AppearanceItem.CHAT_CARDS_OUTLINE, "Обводка карточек", chatCardsOutline, subtext = "Тонкая светлая линия по контуру"))
         items.add(createCardsDimItem())
         items.add(createCardsBlurItem())
+        items.add(uButton(AppearanceItem.CHAT_CARDS_UNDER, "Фон под чатами", value = rgUnderNames[chatCardsUnder.coerceIn(0, 3)]))
+        items.add(createCardsAlphaItem())
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader("Обновления rynuluGram"))
@@ -267,11 +272,6 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.BlurOptions)))
-        items.add(UItem.asCustom(AppearanceItem.GLASS_PREVIEW.id, glassPreviewCell))
-        items.add(uButton(AppearanceItem.GLASS_OUTLINE_STYLE, getString(R.string.GlassOutlineStyle), value = glassOutlineStyles[glassOutlineStyle.ordinal], linkAlias = "glassOutlineStyle"))
-        items.add(UItem.asCustom(AppearanceItem.GLASS_OUTLINE_COLOR.id, glassColorCell))
-        items.add(UItem.asCustom(AppearanceItem.GLASS_SHEEN_SIDE.id, glassSideCell))
-        items.add(createGlassSheenWidthItem())
         items.add(uCheck(AppearanceItem.GLASS_MESSAGE_MENU, getString(R.string.GlassMessageMenu), glassMessageMenu, getString(R.string.GlassMessageMenuInfo), linkAlias = "glassMessageMenu"))
         items.addIf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, uButton(AppearanceItem.HEADER_BLUR_STYLE, getString(R.string.HeaderBlurStyle), value = getHeaderBlurStyleName(currentHeaderBlurStyle()), linkAlias = "headerBlurStyle"))
         items.add(UItem.asShadow())
@@ -390,6 +390,18 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                         listView.adapter?.update(true)
                     }
                 }
+            AppearanceItem.CHAT_CARDS_UNDER ->
+                showListDialog(item, rgUnderNames, "Фон под чатами", chatCardsUnder.coerceIn(0, 3)) { i ->
+                    when (i) {
+                        0, 1 -> {
+                            chatCardsUnder = i
+                            org.telegram.ui.Components.ChatCards.reset()
+                            listView.adapter?.update(true)
+                        }
+                        2 -> pickUnderColor()
+                        else -> pickUnderImage()
+                    }
+                }
             AppearanceItem.RG_UPDATE_AUTO -> toggleBooleanSettingAndRefresh(item) { rgUpdateAuto = it }
             AppearanceItem.RG_UPDATE_DAYS ->
                 showListDialog(item, rgIntervalNames, "Как часто проверять", rgUpdateDays.coerceIn(0, 2)) { i ->
@@ -420,6 +432,42 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         return item
     }
 
+    private fun createCardsAlphaItem(): UItem {
+        val item = UItem.asIntSlideView(1, 0, chatCardsAlpha.coerceIn(0, 100), 100, this::formatGlassPercent) { value ->
+            chatCardsAlpha = value
+        }
+        item.id = AppearanceItem.CHAT_CARDS_ALPHA.id
+        item.text = "Непрозрачность карточек"
+        return item
+    }
+
+    private fun pickUnderColor() {
+        val a = parentActivity ?: return
+        val names = arrayOf<CharSequence>("Графитовый", "Ночной синий", "Розовая пудра", "Мятный", "Лавандовый", "Песочный", "Чёрный", "Белый")
+        val colors = intArrayOf(
+            0xFF202226.toInt(), 0xFF111A2B.toInt(), 0xFFF6E6EC.toInt(), 0xFFE3F2EC.toInt(),
+            0xFFEAE6F7.toInt(), 0xFFF3EBDD.toInt(), 0xFF000000.toInt(), 0xFFFFFFFF.toInt()
+        )
+        org.telegram.ui.ActionBar.AlertDialog.Builder(a)
+            .setTitle("Цвет фона")
+            .setItems(names) { _, i ->
+                chatCardsUnderColor = colors[i]
+                chatCardsUnder = 2
+                org.telegram.ui.Components.ChatCards.reset()
+                listView.adapter?.update(true)
+            }
+            .show()
+    }
+
+    private fun pickUnderImage() {
+        val a = parentActivity ?: return
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        a.startActivityForResult(Intent.createChooser(intent, "Фон под чатами"), 7732)
+    }
+
     private fun pickChatCardsBg() {
         val a = parentActivity ?: return
         val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
@@ -430,6 +478,13 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     }
 
     override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == 7732) {
+            if (resultCode == Activity.RESULT_OK && org.telegram.ui.Components.ChatCards.importImage(parentActivity, data?.data, 1)) {
+                chatCardsUnder = 3
+                listView.adapter?.update(true)
+            }
+            return
+        }
         if (requestCode == 7731) {
             if (resultCode == Activity.RESULT_OK && org.telegram.ui.Components.ChatCards.importImage(parentActivity, data?.data)) {
                 listView.adapter?.update(true)

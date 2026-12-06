@@ -40,13 +40,13 @@ import java.util.Comparator;
  */
 public class ChatCards {
 
-    private static final String FILE_NAME = "chat_cards_bg.jpg";
+    private static final String[] FILE_NAMES = {"chat_cards_bg.jpg", "chat_list_bg.jpg"};
     private static final int MAX_SIDE = 1080;
 
-    private static Bitmap bgBitmap;
-    private static int bgBlur = -1;
-    private static long bgStamp;
-    private static int hasBgState = -1;
+    private static final Bitmap[] bitmaps = new Bitmap[2];
+    private static final int[] blurs = {-1, -1};
+    private static final long[] stamps = new long[2];
+    private static final int[] hasState = {-1, -1};
 
     private static final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final Paint bitmapPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -65,26 +65,36 @@ public class ChatCards {
 
     // ------------------------------------------------------------- файл фона
 
-    public static File file() {
-        return new File(ApplicationLoader.applicationContext.getFilesDir(), FILE_NAME);
+    public static File file(int slot) {
+        return new File(ApplicationLoader.applicationContext.getFilesDir(), FILE_NAMES[slot]);
     }
 
     public static boolean hasBg() {
-        if (hasBgState < 0) {
-            hasBgState = file().exists() ? 1 : 0;
+        return has(0);
+    }
+
+    public static boolean hasUnderBg() {
+        return has(1);
+    }
+
+    private static boolean has(int slot) {
+        if (hasState[slot] < 0) {
+            hasState[slot] = file(slot).exists() ? 1 : 0;
         }
-        return hasBgState == 1;
+        return hasState[slot] == 1;
     }
 
     public static void reset() {
-        bgBitmap = null;
-        bgBlur = -1;
-        hasBgState = -1;
+        for (int i = 0; i < 2; i++) {
+            bitmaps[i] = null;
+            blurs[i] = -1;
+            hasState[i] = -1;
+        }
     }
 
     public static void removeBg() {
         try {
-            file().delete();
+            file(0).delete();
         } catch (Throwable e) {
             FileLog.e(e);
         }
@@ -92,6 +102,10 @@ public class ChatCards {
     }
 
     public static boolean importImage(Context context, Uri uri) {
+        return importImage(context, uri, 0);
+    }
+
+    public static boolean importImage(Context context, Uri uri, int slot) {
         if (context == null || uri == null) {
             return false;
         }
@@ -119,7 +133,7 @@ public class ChatCards {
                 final float k = (float) MAX_SIDE / max;
                 bmp = Bitmap.createScaledBitmap(bmp, Math.max(1, Math.round(bmp.getWidth() * k)), Math.max(1, Math.round(bmp.getHeight() * k)), true);
             }
-            try (FileOutputStream out = new FileOutputStream(file())) {
+            try (FileOutputStream out = new FileOutputStream(file(slot))) {
                 bmp.compress(Bitmap.CompressFormat.JPEG, 90, out);
             }
             reset();
@@ -130,12 +144,12 @@ public class ChatCards {
         }
     }
 
-    private static Bitmap background() {
+    private static Bitmap background(int slot) {
         final int blur = Math.max(0, Math.min(100, ExteraConfig.getChatCardsBlur()));
-        final File f = file();
+        final File f = file(slot);
         final long stamp = f.lastModified();
-        if (bgBitmap != null && bgBlur == blur && bgStamp == stamp) {
-            return bgBitmap;
+        if (bitmaps[slot] != null && blurs[slot] == blur && stamps[slot] == stamp) {
+            return bitmaps[slot];
         }
         try {
             Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath());
@@ -145,9 +159,9 @@ public class ChatCards {
             if (blur > 0) {
                 b = blurred(b, blur);
             }
-            bgBitmap = b;
-            bgBlur = blur;
-            bgStamp = stamp;
+            bitmaps[slot] = b;
+            blurs[slot] = blur;
+            stamps[slot] = stamp;
             return b;
         } catch (Throwable e) {
             FileLog.e(e);
@@ -233,7 +247,7 @@ public class ChatCards {
         }
         Collections.sort(cells, BY_Y);
         if (merge) {
-            canvas.drawColor(Theme.getColor(Theme.key_windowBackgroundGray));
+            paintUnder(canvas, list);
         }
         final float left = dp(8);
         final float right = list.getWidth() - dp(8);
@@ -268,6 +282,46 @@ public class ChatCards {
         cells.clear();
     }
 
+    private static int dimAlpha() {
+        final int dim = Math.max(0, Math.min(100, ExteraConfig.getChatCardsDim()));
+        return Math.min(235, Math.round(dim * 2.3f));
+    }
+
+    private static int scrimColor() {
+        final int alpha = dimAlpha();
+        return Theme.isCurrentThemeDark() ? (alpha << 24) : ((alpha << 24) | 0x00FFFFFF);
+    }
+
+    /** Фон под карточками: серый / белый / цвет / картинка. */
+    private static void paintUnder(Canvas canvas, RecyclerView list) {
+        final int mode = ExteraConfig.getChatCardsUnder();
+        if (mode == 1) {
+            canvas.drawColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+        } else if (mode == 2) {
+            canvas.drawColor(ExteraConfig.getChatCardsUnderColor() | 0xFF000000);
+        } else if (mode == 3 && hasUnderBg()) {
+            final Bitmap bmp = background(1);
+            if (bmp != null) {
+                final float w = list.getWidth();
+                final float h = list.getHeight();
+                final float k = Math.max(w / bmp.getWidth(), h / bmp.getHeight());
+                final int sw = Math.max(1, Math.round(w / k));
+                final int sh = Math.max(1, Math.round(h / k));
+                src.set((bmp.getWidth() - sw) / 2, (bmp.getHeight() - sh) / 2, (bmp.getWidth() + sw) / 2, (bmp.getHeight() + sh) / 2);
+                rect.set(0, 0, w, h);
+                canvas.drawBitmap(bmp, src, rect, bitmapPaint);
+                fillPaint.setShader(null);
+                fillPaint.setStyle(Paint.Style.FILL);
+                fillPaint.setColor(scrimColor());
+                canvas.drawRect(rect, fillPaint);
+                return;
+            }
+            canvas.drawColor(Theme.getColor(Theme.key_windowBackgroundGray));
+        } else {
+            canvas.drawColor(Theme.getColor(Theme.key_windowBackgroundGray));
+        }
+    }
+
     /** Есть ли у карточки продолжение за границей видимых строк. */
     private static boolean continues(RecyclerView list, DialogCell cell, boolean pinned, int direction) {
         try {
@@ -293,11 +347,12 @@ public class ChatCards {
         if (merge || useBg) {
             fillPaint.setStyle(Paint.Style.FILL);
             fillPaint.setShader(null);
-            fillPaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+            final int cardAlpha = Math.round(Math.max(0, Math.min(100, ExteraConfig.getChatCardsAlpha())) * 2.55f);
+            fillPaint.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_windowBackgroundWhite), cardAlpha));
             canvas.drawRoundRect(rect, radius, radius, fillPaint);
         }
         if (useBg) {
-            final Bitmap bmp = background();
+            final Bitmap bmp = background(0);
             if (bmp != null) {
                 final int save = canvas.save();
                 clipPath.rewind();
@@ -318,19 +373,21 @@ public class ChatCards {
                 canvas.drawRect(rect, maskPaint);
                 maskPaint.setShader(null);
                 canvas.restoreToCount(layer);
-                final int dim = Math.max(0, Math.min(100, ExteraConfig.getChatCardsDim()));
-                final int alpha = Math.round(dim * 2.2f);
-                fillPaint.setColor(Theme.isCurrentThemeDark() ? (Math.min(alpha, 220) << 24) : ((Math.min(alpha, 220) << 24) | 0x00FFFFFF));
+                fillPaint.setColor(scrimColor());
                 canvas.drawRect(rect, fillPaint);
                 canvas.restoreToCount(save);
             }
         }
         if (outline) {
-            strokePaint.setStrokeWidth(Math.max(1f, dp(1)));
-            strokePaint.setColor(Theme.isCurrentThemeDark() ? 0x66FFFFFF : 0x33000000);
-            final float inset = strokePaint.getStrokeWidth() / 2f;
-            rect.inset(inset, inset);
+            final boolean dark = Theme.isCurrentThemeDark();
+            final float sw = Math.max(1f, dp(0.75f));
+            strokePaint.setStrokeWidth(sw);
+            strokePaint.setShader(new LinearGradient(l, t, r, b,
+                    dark ? new int[]{0x66FFFFFF, 0x10FFFFFF, 0x3DFFFFFF} : new int[]{0x30000000, 0x0A000000, 0x1E000000},
+                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+            rect.inset(sw / 2f, sw / 2f);
             canvas.drawRoundRect(rect, radius, radius, strokePaint);
+            strokePaint.setShader(null);
         }
     }
 }

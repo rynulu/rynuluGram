@@ -304,11 +304,11 @@ val aospTransitions get() = transitionAnimation == TransitionAnimation.AOSP
 val springSwipeback get() = transitionAnimation != TransitionAnimation.DEFAULT
 
 // Blur Preferences
-var glassOutlineStyle by EnumPref(GlassOutlineStyle.GLARE)
+var glassOutlineStyle by EnumPref(GlassOutlineStyle.HIDDEN)
 var glassMessageMenu by BooleanPref(true)
 var glassOutlineColor by IntegerPref(-1)
 var glassSheenSide by IntegerPref(2)
-var glassSheenWidth by IntegerPref(100)
+var glassSheenWidth by IntegerPref(0)
 var headerBlurStyle by EnumPref(HeaderBlurStyle.PROGRESSIVE)
 
 // Event icon style
@@ -337,8 +337,11 @@ var focusKeptDialogs by StringSetPref(emptySet())
 var textBlurStyle by EnumPref(TextBlurStyle.DOTS)
 var chatCardsMerge by BooleanPref(false)
 var chatCardsOutline by BooleanPref(false)
-var chatCardsDim by IntegerPref(40)
+var chatCardsDim by IntegerPref(60)
 var chatCardsBlur by IntegerPref(30)
+var chatCardsUnder by IntegerPref(0)
+var chatCardsUnderColor by IntegerPref(-1)
+var chatCardsAlpha by IntegerPref(100)
 var rgUpdateAuto by BooleanPref(true)
 var rgUpdateDays by IntegerPref(0)
 var rgUpdateLast by LongPref(0L)
