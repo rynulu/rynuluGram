@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
+import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PorterDuff;
@@ -16,6 +17,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.net.Uri;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -34,6 +36,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.WeakHashMap;
 
 /**
  * Две большие карточки в списке чатов (закреплённые и обычные), фон из галереи и обводка.
@@ -57,6 +60,29 @@ public class ChatCards {
     private static final Rect src = new Rect();
     private static final ArrayList<DialogCell> cells = new ArrayList<>();
     private static final Comparator<DialogCell> BY_Y = (a, b) -> Float.compare(a.getY(), b.getY());
+
+    private static final WeakHashMap<View, Integer> clipState = new WeakHashMap<>();
+    private static final ViewOutlineProvider PROVIDER = new ViewOutlineProvider() {
+        @Override
+        public void getOutline(View view, Outline o) {
+            final Integer c = clipState.get(view);
+            final int w = view.getWidth();
+            final int h = view.getHeight();
+            if (c == null || c == 0) {
+                o.setRect(0, 0, w, h);
+                return;
+            }
+            final int r = c >> 3;
+            final boolean top = (c & 2) != 0;
+            final boolean bottom = (c & 4) != 0;
+            final int inset = dp(9);
+            if (!top && !bottom) {
+                o.setRect(inset, 0, w - inset, h);
+                return;
+            }
+            o.setRoundRect(inset, top ? dp(4) : -r * 2, w - inset, bottom ? h - dp(4) : h + r * 2, r);
+        }
+    };
 
     static {
         maskPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
@@ -228,11 +254,41 @@ public class ChatCards {
         }
     }
 
+    private static void setClip(View cell, int code) {
+        final Integer old = clipState.get(cell);
+        final int o = old == null ? 0 : old;
+        if (o == code) {
+            return;
+        }
+        clipState.put(cell, code);
+        if (code == 0) {
+            cell.setClipToOutline(false);
+        } else {
+            cell.setOutlineProvider(PROVIDER);
+            cell.setClipToOutline(true);
+            cell.invalidateOutline();
+        }
+    }
+
+    private static void releaseClips(RecyclerView list) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            final View v = list.getChildAt(i);
+            if (v instanceof DialogCell) {
+                setClip(v, 0);
+            }
+        }
+    }
+
+    private static int radiusPx() {
+        return Math.round(dp(Math.max(10f, Math.min(28f, ExteraConfig.getSectionRadius()))));
+    }
+
     private static void drawInternal(Canvas canvas, RecyclerView list) {
         final boolean merge = ExteraConfig.getChatCardsMerge();
         final boolean outline = ExteraConfig.getChatCardsOutline();
         final boolean bg = hasBg();
         if ((!merge && !outline && !bg) || AndroidUtilities.isTablet()) {
+            releaseClips(list);
             return;
         }
         cells.clear();
@@ -265,17 +321,21 @@ public class ChatCards {
                 j++;
             }
             final DialogCell last = cells.get(j);
+            final int from = i;
             i = j + 1;
             if (!merge && !(pinned && (bg || outline))) {
+                for (int k = from; k <= j; k++) {
+                    setClip(cells.get(k), 0);
+                }
                 continue;
             }
-            float top = first.getY() + dp(4);
-            float bottom = last.getY() + last.getHeight() - dp(4);
-            if (continues(list, first, pinned, -1)) {
-                top = first.getY() - dp(80);
-            }
-            if (continues(list, last, pinned, 1)) {
-                bottom = last.getY() + last.getHeight() + dp(80);
+            final boolean openTop = continues(list, first, pinned, -1);
+            final boolean openBottom = continues(list, last, pinned, 1);
+            final float top = openTop ? first.getY() - dp(80) : first.getY() + dp(4);
+            final float bottom = openBottom ? last.getY() + last.getHeight() + dp(80) : last.getY() + last.getHeight() - dp(4);
+            final int radiusCode = radiusPx() << 3;
+            for (int k = from; k <= j; k++) {
+                setClip(cells.get(k), 1 | radiusCode | (k == from && !openTop ? 2 : 0) | (k == j && !openBottom ? 4 : 0));
             }
             drawCard(canvas, list, left, top, right, bottom, pinned, merge, outline);
         }
@@ -361,10 +421,15 @@ public class ChatCards {
                 final int layer = canvas.saveLayer(rect, null);
                 final float w = rect.width();
                 final float h = rect.height();
-                final float k = Math.max(w / bmp.getWidth(), h / bmp.getHeight());
-                final int sw = Math.max(1, Math.round(w / k));
-                final int sh = Math.max(1, Math.round(h / k));
-                src.set((bmp.getWidth() - sw) / 2, (bmp.getHeight() - sh) / 2, (bmp.getWidth() + sw) / 2, (bmp.getHeight() + sh) / 2);
+                final float zoom = 1f + Math.max(0, Math.min(100, ExteraConfig.getChatCardsZoom())) / 50f;
+                final float px = Math.max(0, Math.min(100, ExteraConfig.getChatCardsPosX())) / 100f;
+                final float py = Math.max(0, Math.min(100, ExteraConfig.getChatCardsPosY())) / 100f;
+                final float k = Math.max(w / bmp.getWidth(), h / bmp.getHeight()) * zoom;
+                final int sw = Math.max(1, Math.min(bmp.getWidth(), Math.round(w / k)));
+                final int sh = Math.max(1, Math.min(bmp.getHeight(), Math.round(h / k)));
+                final int sx = Math.round((bmp.getWidth() - sw) * px);
+                final int sy = Math.round((bmp.getHeight() - sh) * py);
+                src.set(sx, sy, sx + sw, sy + sh);
                 canvas.drawBitmap(bmp, src, rect, bitmapPaint);
                 final float fade = Math.min(dp(44), h / 3f);
                 maskPaint.setShader(new LinearGradient(0, rect.top, 0, rect.bottom,
@@ -380,14 +445,12 @@ public class ChatCards {
         }
         if (outline) {
             final boolean dark = Theme.isCurrentThemeDark();
-            final float sw = Math.max(1f, dp(0.75f));
+            final float sw = Math.max(1f, dp(1f));
             strokePaint.setStrokeWidth(sw);
-            strokePaint.setShader(new LinearGradient(l, t, r, b,
-                    dark ? new int[]{0x66FFFFFF, 0x10FFFFFF, 0x3DFFFFFF} : new int[]{0x30000000, 0x0A000000, 0x1E000000},
-                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+            strokePaint.setShader(null);
+            strokePaint.setColor(dark ? 0x38FFFFFF : 0x26000000);
             rect.inset(sw / 2f, sw / 2f);
             canvas.drawRoundRect(rect, radius, radius, strokePaint);
-            strokePaint.setShader(null);
         }
     }
 }

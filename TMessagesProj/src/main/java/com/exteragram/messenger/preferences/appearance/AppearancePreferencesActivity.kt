@@ -110,7 +110,10 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         RG_UPDATE_DAYS,
         RG_UPDATE_NOW,
         CHAT_CARDS_UNDER,
-        CHAT_CARDS_ALPHA;
+        CHAT_CARDS_ALPHA,
+        CHAT_CARDS_ZOOM,
+        CHAT_CARDS_POSX,
+        CHAT_CARDS_POSY;
 
         val id: Int = ordinal + 1
     }
@@ -259,9 +262,18 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uCheck(AppearanceItem.CHAT_CARDS_MERGE, "Объединять чаты в карточки", chatCardsMerge, subtext = "Закреплённые и обычные чаты — два больших блока"))
         items.add(uButton(AppearanceItem.CHAT_CARDS_BG, "Фон закреплённых", value = if (org.telegram.ui.Components.ChatCards.hasBg()) "Выбран" else "Без фона"))
         items.add(uCheck(AppearanceItem.CHAT_CARDS_OUTLINE, "Обводка карточек", chatCardsOutline, subtext = "Тонкая светлая линия по контуру"))
+        items.add(UItem.asHeader("Фото закреплённых: затемнение"))
         items.add(createCardsDimItem())
+        items.add(UItem.asHeader("Фото закреплённых: размытие"))
         items.add(createCardsBlurItem())
+        items.add(UItem.asHeader("Фото закреплённых: размер"))
+        items.add(createCardsZoomItem())
+        items.add(UItem.asHeader("Фото закреплённых: сдвиг влево / вправо"))
+        items.add(createCardsPosXItem())
+        items.add(UItem.asHeader("Фото закреплённых: сдвиг вверх / вниз"))
+        items.add(createCardsPosYItem())
         items.add(uButton(AppearanceItem.CHAT_CARDS_UNDER, "Фон под чатами", value = rgUnderNames[chatCardsUnder.coerceIn(0, 3)]))
+        items.add(UItem.asHeader("Карточки: непрозрачность"))
         items.add(createCardsAlphaItem())
         items.add(UItem.asShadow())
 
@@ -438,6 +450,37 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         }
         item.id = AppearanceItem.CHAT_CARDS_ALPHA.id
         item.text = "Непрозрачность карточек"
+        return item
+    }
+
+    private fun formatCardsZoom(value: Int): CharSequence = "${100 + value * 2}%"
+
+    private fun formatCardsPos(value: Int): CharSequence = if (value == 50) "по центру" else "$value%"
+
+    private fun createCardsZoomItem(): UItem {
+        val item = UItem.asIntSlideView(1, 0, chatCardsZoom.coerceIn(0, 100), 100, this::formatCardsZoom) { value ->
+            chatCardsZoom = value
+        }
+        item.id = AppearanceItem.CHAT_CARDS_ZOOM.id
+        item.text = "Размер фото"
+        return item
+    }
+
+    private fun createCardsPosXItem(): UItem {
+        val item = UItem.asIntSlideView(1, 0, chatCardsPosX.coerceIn(0, 100), 100, this::formatCardsPos) { value ->
+            chatCardsPosX = value
+        }
+        item.id = AppearanceItem.CHAT_CARDS_POSX.id
+        item.text = "Сдвиг влево / вправо"
+        return item
+    }
+
+    private fun createCardsPosYItem(): UItem {
+        val item = UItem.asIntSlideView(1, 0, chatCardsPosY.coerceIn(0, 100), 100, this::formatCardsPos) { value ->
+            chatCardsPosY = value
+        }
+        item.id = AppearanceItem.CHAT_CARDS_POSY.id
+        item.text = "Сдвиг вверх / вниз"
         return item
     }
 
