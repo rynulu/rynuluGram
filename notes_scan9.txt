@@ -1,0 +1,756 @@
+
+##### ./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/appearance/AppearancePreferencesActivity.kt [1-476 of 476]
+1: /*
+2: 
+3:  This is the source code of exteraGram for Android.
+4: 
+5:  We do not and cannot prevent the use of our code,
+6:  but be respectful and credit the original author.
+7: 
+8:  Copyright @exteraGram, 2022-2026
+9: 
+10:  Licensed under the GNU GPL v. 3 or later, with the additional terms
+11:  in ADDITIONAL_TERMS.md at the root of the repository.
+12: 
+13: */
+14: 
+15: package com.exteragram.messenger.preferences.appearance
+16: 
+17: import android.content.Context
+18: import android.os.Build
+19: import android.view.View
+20: import com.exteragram.messenger.*
+21: import com.exteragram.messenger.appicons.AppIcon
+22: import com.exteragram.messenger.appicons.AppIconController
+23: import com.exteragram.messenger.appicons.AppIconPreviewDrawable
+24: import com.exteragram.messenger.appicons.ui.AppIconsActivity
+25: import com.exteragram.messenger.icons.ui.IconPacksActivity
+26: import com.exteragram.messenger.pillstack.ui.PillStackPreferencesActivity
+27: import com.exteragram.messenger.preferences.BasePreferencesActivity
+28: import com.exteragram.messenger.preferences.SwitchGroup
+29: import com.exteragram.messenger.preferences.appearance.components.AvatarCornersPreviewCell
+30: import com.exteragram.messenger.preferences.appearance.components.ChatListPreviewCell
+31: import com.exteragram.messenger.preferences.appearance.components.FabShapeCell
+32: import com.exteragram.messenger.preferences.appearance.components.FilterTabsPreviewCell
+33: import com.exteragram.messenger.preferences.utils.SettingsRegistry
+34: import com.exteragram.messenger.utils.addIf
+35: import com.exteragram.messenger.utils.folders.FolderCounters
+36: import com.exteragram.messenger.utils.network.RemoteUtils
+37: import com.exteragram.messenger.utils.text.LocaleUtils
+38: import org.telegram.messenger.AndroidUtilities
+39: import org.telegram.messenger.LocaleController
+40: import org.telegram.messenger.LocaleController.getString
+41: import org.telegram.messenger.NotificationCenter
+42: import org.telegram.messenger.R
+43: import org.telegram.messenger.SharedConfig
+44: import org.telegram.ui.ActionBar.INavigationLayout.REBUILD_FLAG_REBUILD_LAST
+45: import org.telegram.ui.ActionBar.Theme
+46: import org.telegram.ui.Cells.TextCell
+47: import org.telegram.ui.Components.BulletinFactory
+48: import org.telegram.ui.Components.UItem
+49: import org.telegram.ui.Components.UniversalAdapter
+50: import java.util.ArrayList
+51: 
+52: class AppearancePreferencesActivity : BasePreferencesActivity() {
+53: 
+54:     companion object {
+55:         private const val APP_ICON_PREVIEW_SIZE_DP = 34
+56:     }
+57: 
+58:     enum class AppearanceItem {
+59:         AVATAR_CORNERS_PREVIEW,
+60:         SINGLE_CORNER_RADIUS,
+61:         CHAT_LIST_PREVIEW,
+62:         FORCE_SNOW,
+63:         HIDE_ACTION_BAR_STATUS,
+64:         CENTER_TITLE,
+65:         HIDE_STORIES,
+66:         HIDE_FLOATING_BUTTON,
+67:         HIDE_DIALOGS_SEARCH_BAR,
+68:         SENDER_MINI_AVATARS,
+69:         ACTION_BAR_TITLE,
+70:         PILL_STACK,
+71:         FOLDERS_PREVIEW,
+72:         TAB_TITLE,
+73:         TAB_COUNTER,
+74:         HIDE_ALL_CHATS,
+75:         APP_NAVIGATION_SETTINGS,
+76:         APP_ICON,
+77:         ICON_PACKS,
+78:         FAB_SHAPE,
+79:         SECTION_RADIUS,
+80:         SEPARATED_HEADERS,
+81:         DIVIDER_STYLE,
+82:         MD3_STYLES,
+83:         NEW_LOADING_STYLE,
+84:         NEW_SLIDER_STYLE,
+85:         NEW_SWITCH_STYLE,
+86:         USE_SYSTEM_FONTS,
+87:         USE_SYSTEM_EMOJI,
+88:         GOOEY_AVATAR_ANIMATION,
+89:         CUSTOM_THEMES,
+90:         GLASS_OUTLINE_STYLE,
+91:         HEADER_BLUR_STYLE,
+92:         GLASS_MESSAGE_MENU,
+93:         NEW_CHAT_HEADER_STYLE,
+94:         NEW_NAVIGATION_BAR_STYLE,
+95:         NEW_FAB_STYLE,
+96:         NEW_PROFILE_ACTIONS_STYLE,
+97:         NEW_PLAYER_STYLE,
+98:         GLASS_PREVIEW,
+99:         GLASS_OUTLINE_COLOR,
+100:         GLASS_SHEEN_SIDE,
+101:         GLASS_SHEEN_WIDTH;
+102: 
+103:         val id: Int = ordinal + 1
+104:     }
+105: 
+106:     private lateinit var titles: Array<CharSequence>
+107:     private lateinit var tabIconsOptions: Array<CharSequence>
+108:     private lateinit var tabCounterModes: Array<CharSequence>
+109:     private lateinit var dividerStyles: Array<CharSequence>
+110:     private lateinit var glassOutlineStyles: Array<CharSequence>
+111:     private val headerBlurStyles = HeaderBlurStyle.entries.filter { it != HeaderBlurStyle.PROGRESSIVE || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
+112: 
+113:     private var avatarCornersPreviewCell: AvatarCornersPreviewCell? = null
+114:     private var chatListPreviewCell: ChatListPreviewCell? = null
+115:     private var filterTabsPreviewCell: FilterTabsPreviewCell? = null
+116:     private var fabShapeCell: FabShapeCell? = null
+117:     private var glassPreviewCell: GlassPreviewCell? = null
+118:     private var glassColorCell: GlassColorCell? = null
+119:     private var glassSideCell: GlassSideCell? = null
+120: 
+121:     private var appIconDrawableIcon: AppIcon? = null
+122:     private var appIconDrawableShape = false
+123:     private var appIconDrawable: AppIconPreviewDrawable? = null
+124: 
+125:     private val md3Styles =
+126:         SwitchGroup(this, AppearanceItem.MD3_STYLES, R.string.MaterialDesign3, linkAlias = "md3Styles").apply {
+127:             onChanged(this@AppearancePreferencesActivity::updateMD3Styles)
+128:             add(AppearanceItem.NEW_LOADING_STYLE, R.string.NewLoadingStyle, ::newLoadingStyle)
+129:             add(AppearanceItem.NEW_SLIDER_STYLE, R.string.NewSliderStyle, ::newSliderStyle)
+130:             add(AppearanceItem.NEW_SWITCH_STYLE, R.string.NewSwitchStyle, ::newSwitchStyle)
+131:             add(AppearanceItem.NEW_CHAT_HEADER_STYLE, R.string.ChatHeader, ::newChatHeaderStyle)
+132:             markNew("Appearance-M3Styles-ChatHeader")
+133:             add(AppearanceItem.NEW_NAVIGATION_BAR_STYLE, R.string.BottomNavigationBarMode, ::newNavigationBarStyle)
+134:             markNew("Appearance-M3Styles-NavigationBar")
+135:             add(AppearanceItem.NEW_FAB_STYLE, R.string.NewFabStyle, ::newFabStyle)
+136:             markNew("Appearance-M3Styles-FloatingButton")
+137:             add(AppearanceItem.NEW_PROFILE_ACTIONS_STYLE, R.string.NewProfileActionsStyle, ::newProfileActionsStyle)
+138:             markNew("Appearance-M3Styles-ProfileButtons")
+139:             add(AppearanceItem.NEW_PLAYER_STYLE, R.string.NewPlayerStyle, ::newPlayerStyle)
+140:             markNew("Appearance-M3Styles-Player")
+141:         }
+142: 
+143:     override fun initializeOptionStrings() {
+144:         titles = arrayOf(
+145:             getString(R.string.exteraAppName),
+146:             getString(R.string.Username),
+147:             getString(R.string.ActionBarTitleName),
+148:             getString(R.string.FilterChats)
+149:         )
+150:         tabIconsOptions = arrayOf(
+151:             getString(R.string.TabTitleStyleTextWithIcons),
+152:             getString(R.string.TabTitleStyleTextOnly),
+153:             getString(R.string.TabTitleStyleIconsOnly)
+154:         )
+155:         tabCounterModes = arrayOf(
+156:             getString(R.string.FilterAllChats),
+157:             getString(R.string.TabCounterUnmuted),
+158:             getString(R.string.BlurOff)
+159:         )
+160:         dividerStyles = arrayOf(
+161:             getString(R.string.DividerStyleHidden),
+162:             getString(R.string.DividerStyleLine),
+163:             getString(R.string.DividerStyleSegments)
+164:         )
+165:         glassOutlineStyles = arrayOf(
+166:             getString(R.string.GlassOutlineGlare),
+167:             getString(R.string.GlassOutlineSolid),
+168:             getString(R.string.GlassOutlineHidden)
+169:         )
+170:     }
+171: 
+172:     override fun createView(context: Context): View {
+173:         avatarCornersPreviewCell = AvatarCornersPreviewCell(context, this, resourceProvider, RemoteUtils.getIntConfigValue(RemoteUtils.PREFERENCES_PREVIEW_STYLE, 0))
+174:         chatListPreviewCell = ChatListPreviewCell(context)
+175:         filterTabsPreviewCell = FilterTabsPreviewCell(context)
+176:         glassPreviewCell = GlassPreviewCell(context)
+177:         glassColorCell = GlassColorCell(context) { glassPreviewCell?.invalidate() }
+178:         glassSideCell = GlassSideCell(context) { glassPreviewCell?.invalidate() }
+179:         fabShapeCell = object : FabShapeCell(context) {
+180:             override fun rebuildFragments() = parentLayout.rebuildFragments(0)
+181:         }
+182:         return super.createView(context)
+183:     }
+184: 
+185:     override fun getTitle(): String = getString(R.string.Appearance)
+186: 
+187:     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+188:         items.add(UItem.asCustom(AppearanceItem.AVATAR_CORNERS_PREVIEW.id, avatarCornersPreviewCell).setLinkAlias("avatarCorners", this))
+189:         items.add(uCheck(AppearanceItem.SINGLE_CORNER_RADIUS, getString(R.string.SingleCornerRadius), singleCornerRadius, linkAlias = "singleCornerRadius"))
+190:         items.add(UItem.asShadow(getString(R.string.SingleCornerRadiusInfo)))
+191: 
+192:         items.add(UItem.asHeader(getString(R.string.ListOfChats)))
+193:         items.add(UItem.asCustom(AppearanceItem.CHAT_LIST_PREVIEW.id, chatListPreviewCell))
+194:         items.add(uCheck(AppearanceItem.FORCE_SNOW, getString(R.string.ForceSnow), forceSnow, subtext = getString(R.string.ForceSnowInfo), linkAlias = "forceSnow"))
+195:         items.addIf(userConfig.isPremium, uCheck(AppearanceItem.HIDE_ACTION_BAR_STATUS, getString(R.string.HideActionBarStatus), hideActionBarStatus, linkAlias = "hideActionBarStatus"))
+196:         items.add(uCheck(AppearanceItem.CENTER_TITLE, getString(R.string.CenterTitle), centerTitle, linkAlias = "centerTitle"))
+197:         items.add(uCheck(AppearanceItem.HIDE_STORIES, getString(R.string.HideStories), hideStories, linkAlias = "hideStories"))
+198:         items.add(uCheck(AppearanceItem.HIDE_FLOATING_BUTTON, getString(R.string.HideFloatingButton), hideFloatingButton, linkAlias = "hideFloatingButton"))
+199:         items.add(uCheck(AppearanceItem.HIDE_DIALOGS_SEARCH_BAR, getString(R.string.HideDialogsSearchBar), hideDialogsSearchBar, linkAlias = "hideDialogsSearchBar"))
+200:         items.add(uCheck(AppearanceItem.SENDER_MINI_AVATARS, getString(R.string.SenderMiniAvatars), senderMiniAvatars, linkAlias = "senderMiniAvatars"))
+201:         items.add(uButton(AppearanceItem.ACTION_BAR_TITLE, getString(R.string.ActionBarTitle), value = titles[titleText], linkAlias = "actionBarTitle"))
+202:         items.add(UItem.asShadow(getString(R.string.ListOfChatsInfo)))
+203: 
+204:         items.add(UItem.asHeader(getString(R.string.Filters)))
+205:         items.add(UItem.asCustom(AppearanceItem.FOLDERS_PREVIEW.id, filterTabsPreviewCell))
+206:         items.add(uButton(AppearanceItem.TAB_TITLE, getString(R.string.TabTitleStyle), value = tabIconsOptions[TabIconsMode.entries.indexOf(tabIcons)], linkAlias = "tabTitleStyle"))
+207:         items.add(uButton(AppearanceItem.TAB_COUNTER, getString(R.string.TabCounter), value = tabCounterModes[tabCounterMode.ordinal], linkAlias = "tabCounter"))
+208:         items.add(uCheck(AppearanceItem.HIDE_ALL_CHATS, LocaleController.formatString(R.string.HideAllChats, getString(R.string.FilterAllChats)), hideAllChats, linkAlias = "hideAllChats"))
+209:         items.add(UItem.asShadow(getString(R.string.FoldersInfo)))
+210: 
+211:         items.add(uButton(AppearanceItem.APP_NAVIGATION_SETTINGS, getString(R.string.AppNavigation), R.drawable.msg_newphone, subtext = getString(R.string.AppNavigationInfo), linkAlias = "appNavigatio
+212:         items.add(uButton(AppearanceItem.APP_ICON, getString(R.string.AppIcon), R.drawable.menu_edit_appearance, subtext = AppIconController.getSelectedIcon().getTitle(), linkAlias = "appIcon")
+213:             .onBind { view ->
+214:                 if (view !is TextCell) return@onBind
+215:                 view.apply {
+216:                     valueImageView.visibility = View.VISIBLE
+217:                     valueImageView.setImageDrawable(getAppIconDrawable())
+218:                     valueImageRight = (view.heightDp - APP_ICON_PREVIEW_SIZE_DP) / 2
+219:                 }
+220:             }
+221:         )
+222:         items.add(uButton(AppearanceItem.ICON_PACKS, getString(R.string.IconPacks), R.drawable.msg_sticker, subtext = getString(R.string.IconPacksInfo), linkAlias = "iconPacks"))
+223:         items.add(uButton(AppearanceItem.PILL_STACK, getString(R.string.PillStackPills), R.drawable.outline_header_search, subtext = getString(R.string.PillStackPillsInfo), linkAlias = "pillStack"))
+224:         items.add(UItem.asShadow())
+225: 
+226:         items.add(UItem.asHeader(getString(R.string.Appearance)))
+227:         items.add(UItem.asCustom(AppearanceItem.FAB_SHAPE.id, fabShapeCell).setLinkAlias("fabShape", this))
+228:         items.add(uCheck(AppearanceItem.USE_SYSTEM_FONTS, getString(R.string.UseSystemFonts), useSystemFonts, linkAlias = "useSystemFonts"))
+229:         items.add(uCheck(AppearanceItem.USE_SYSTEM_EMOJI, getString(R.string.UseSystemEmoji), SharedConfig.useSystemEmoji, linkAlias = "useSystemEmoji"))
+230:         md3Styles.fill(items)
+231:         items.add(uCheck(AppearanceItem.GOOEY_AVATAR_ANIMATION, getString(R.string.GooeyAvatarAnimation), gooeyAvatarAnimation, linkAlias = "gooeyAvatarAnimation"))
+232:         items.add(uCheck(AppearanceItem.CUSTOM_THEMES, getString(R.string.CustomChatThemes), customThemes, linkAlias = "customThemes"))
+233:         items.add(UItem.asShadow(getString(R.string.CustomChatThemesInfo)))
+234: 
+235:         items.add(UItem.asHeader(if (SettingsRegistry.markAsNewFeature("Appearance-Sections")) LocaleUtils.applyNewSpan(getString(R.string.Sections)) else getString(R.string.Sections)))
+236:         items.add(createSectionRadiusSliderItem().setSearchable(this).setLinkAlias("sectionRadius", this))
+237:         val segmentedDividers = dividerStyle == DividerStyle.SEGMENTS
+238:         val separatedHeadersCheck = uCheck(AppearanceItem.SEPARATED_HEADERS, getString(R.string.SeparateHeaders), sectionsSeparatedHeaders, linkAlias = "sectionsSeparatedHeaders")
+239:         separatedHeadersCheck.setEnabled(!segmentedDividers)
+240:         items.add(separatedHeadersCheck)
+241:         items.add(uButton(AppearanceItem.DIVIDER_STYLE, getString(R.string.DividerStyle), value = dividerStyles[dividerStyle.ordinal], linkAlias = "dividerStyle"))
+242:         items.add(UItem.asShadow())
+243: 
+244:         items.add(UItem.asHeader(getString(R.string.BlurOptions)))
+245:         items.add(UItem.asCustom(AppearanceItem.GLASS_PREVIEW.id, glassPreviewCell))
+246:         items.add(uButton(AppearanceItem.GLASS_OUTLINE_STYLE, getString(R.string.GlassOutlineStyle), value = glassOutlineStyles[glassOutlineStyle.ordinal], linkAlias = "glassOutlineStyle"))
+247:         items.add(UItem.asCustom(AppearanceItem.GLASS_OUTLINE_COLOR.id, glassColorCell))
+248:         items.add(UItem.asCustom(AppearanceItem.GLASS_SHEEN_SIDE.id, glassSideCell))
+249:         items.add(createGlassSheenWidthItem())
+250:         items.add(uCheck(AppearanceItem.GLASS_MESSAGE_MENU, getString(R.string.GlassMessageMenu), glassMessageMenu, getString(R.string.GlassMessageMenuInfo), linkAlias = "glassMessageMenu"))
+251:         items.addIf(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S, uButton(AppearanceItem.HEADER_BLUR_STYLE, getString(R.string.HeaderBlurStyle), value = getHeaderBlurStyleName(currentHeaderBlurStyle
+252:         items.add(UItem.asShadow())
+253:     }
+254: 
+255:     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+256:         if (item.id <= 0 || item.id > AppearanceItem.entries.size) return
+257:         val clickedItem = AppearanceItem.entries[item.id - 1]
+258:         when (clickedItem) {
+259:             AppearanceItem.SINGLE_CORNER_RADIUS -> {
+260:                 toggleBooleanSettingAndRefresh(item) { singleCornerRadius = it }
+261:                 parentLayout.rebuildFragments(0)
+262:             }
+263:             AppearanceItem.ACTION_BAR_TITLE ->
+264:                 showListDialog(item, titles, getString(R.string.ActionBarTitle), titleText) { i ->
+265:                     titleText = i
+266:                     handleActionBarTitleClick()
+267:                 }
+268:             AppearanceItem.PILL_STACK -> presentFragment(PillStackPreferencesActivity())
+269:             AppearanceItem.HIDE_STORIES -> {
+270:                 toggleBooleanSettingAndRefresh(item) { hideStories = it }
+271:                 notificationCenter.postNotificationName(NotificationCenter.storiesEnabledUpdate)
+272:             }
+273:             AppearanceItem.HIDE_ACTION_BAR_STATUS -> {
+274:                 toggleBooleanSettingAndRefresh(item) { hideActionBarStatus = it }
+275:                 chatListPreviewCell?.updateStatus(true)
+276:                 parentLayout.rebuildFragments(0)
+277:             }
+278:             AppearanceItem.CENTER_TITLE -> {
+279:                 toggleBooleanSettingAndRefresh(item) { centerTitle = it }
+280:                 chatListPreviewCell?.updateCentered(true)
+281:                 actionBar.refreshTitlePosition(true)
+282:                 parentLayout.rebuildFragments(0)
+283:             }
+284:             AppearanceItem.HIDE_FLOATING_BUTTON -> {
+285:                 toggleBooleanSettingAndRefresh(item) { hideFloatingButton = it }
+286:                 parentLayout.rebuildFragments(0)
+287:             }
+288:             AppearanceItem.HIDE_DIALOGS_SEARCH_BAR -> {
+289:                 toggleBooleanSettingAndRefresh(item) { hideDialogsSearchBar = it }
+290:                 parentLayout.rebuildFragments(0)
+291:             }
+292:             AppearanceItem.SENDER_MINI_AVATARS ->
+293:                 toggleBooleanSettingAndRefresh(item) { senderMiniAvatars = it }
+294:             AppearanceItem.TAB_TITLE ->
+295:                 showListDialog(item, tabIconsOptions, getString(R.string.TabTitleStyle), TabIconsMode.entries.indexOf(tabIcons)) { i ->
+296:                     tabIcons = TabIconsMode.entries[i]
+297:                     handleTabTitleClick()
+298:                 }
+299:             AppearanceItem.TAB_COUNTER ->
+300:                 showListDialog(item, tabCounterModes, getString(R.string.TabCounter), tabCounterMode.ordinal) { i ->
+301:                     tabCounterMode = TabCounterMode.entries[i]
+302:                     handleTabCounterClick()
+303:                 }
+304:             AppearanceItem.HIDE_ALL_CHATS -> {
+305:                 toggleBooleanSettingAndRefresh(item) { hideAllChats = it }
+306:                 handleHideAllChatsClick()
+307:             }
+308:             AppearanceItem.APP_NAVIGATION_SETTINGS -> presentFragment(AppNavigationPreferencesActivity())
+309:             AppearanceItem.APP_ICON -> presentFragment(AppIconsActivity())
+310:             AppearanceItem.ICON_PACKS -> presentFragment(IconPacksActivity())
+311:             AppearanceItem.SEPARATED_HEADERS -> {
+312:                 if (dividerStyle == DividerStyle.SEGMENTS) return
+313:                 toggleBooleanSettingAndRefresh(item) { sectionsSeparatedHeaders = it }
+314:                 listView.invalidateItemDecorations()
+315:             }
+316:             AppearanceItem.DIVIDER_STYLE ->
+317:                 showListDialog(item, dividerStyles, getString(R.string.DividerStyle), dividerStyle.ordinal) { i ->
+318:                     dividerStyle = DividerStyle.entries[i]
+319:                     if (dividerStyle == DividerStyle.SEGMENTS) sectionsSeparatedHeaders = true
+320:                     handleDividerStyleChange()
+321:                 }
+322:             AppearanceItem.USE_SYSTEM_FONTS -> {
+323:                 toggleBooleanSettingAndRefresh(item) { useSystemFonts = it }
+324:                 handleUseSystemFontsClick()
+325:             }
+326:             AppearanceItem.USE_SYSTEM_EMOJI -> handleUseSystemEmojiClick(item)
+327:             AppearanceItem.MD3_STYLES, AppearanceItem.NEW_LOADING_STYLE, AppearanceItem.NEW_SLIDER_STYLE, AppearanceItem.NEW_SWITCH_STYLE,
+328:             AppearanceItem.NEW_CHAT_HEADER_STYLE, AppearanceItem.NEW_NAVIGATION_BAR_STYLE, AppearanceItem.NEW_FAB_STYLE,
+329:             AppearanceItem.NEW_PROFILE_ACTIONS_STYLE, AppearanceItem.NEW_PLAYER_STYLE -> md3Styles.onClick(item)
+330:             AppearanceItem.GOOEY_AVATAR_ANIMATION -> toggleBooleanSettingAndRefresh(item) { gooeyAvatarAnimation = it }
+331:             AppearanceItem.CUSTOM_THEMES -> toggleBooleanSettingAndRefresh(item) { customThemes = it }
+332:             AppearanceItem.FORCE_SNOW -> {
+333:                 toggleBooleanSettingAndRefresh(item) { forceSnow = it }
+334:                 chatListPreviewCell?.invalidate()
+335:             }
+336:             AppearanceItem.GLASS_OUTLINE_STYLE ->
+337:                 showListDialog(item, glassOutlineStyles, getString(R.string.GlassOutlineStyle), glassOutlineStyle.ordinal) { i ->
+338:                     glassOutlineStyle = GlassOutlineStyle.entries[i]
+339:                     parentLayout.rebuildFragments(0)
+340:                 }
+341:             AppearanceItem.HEADER_BLUR_STYLE ->
+342:                 showListDialog(item, headerBlurStyles.map(::getHeaderBlurStyleName).toTypedArray(), getString(R.string.HeaderBlurStyle), headerBlurStyles.indexOf(currentHeaderBlurStyle())) { i ->
+343:                     headerBlurStyle = headerBlurStyles[i]
+344:                     updateHeaderFade()
+345:                     parentLayout.rebuildFragments(0)
+346:                 }
+347:             AppearanceItem.GLASS_MESSAGE_MENU -> {
+348:                 toggleBooleanSettingAndRefresh(item) { glassMessageMenu = it }
+349:                 handleGlassMessageMenuChange()
+350:             }
+351:             else -> {}
+352:         }
+353:     }
+354: 
+355:     private fun createGlassSheenWidthItem(): UItem {
+356:         val item = UItem.asIntSlideView(1, 0, glassSheenWidth.coerceIn(0, 100), 100, this::formatGlassPercent) { value ->
+357:             glassSheenWidth = value
+358:             glassPreviewCell?.invalidate()
+359:         }
+360:         item.id = AppearanceItem.GLASS_SHEEN_WIDTH.id
+361:         item.text = getString(R.string.GlassSheenWidth)
+362:         return item
+363:     }
+364: 
+365:     private fun formatGlassPercent(value: Int): CharSequence = "$value%"
+366: 
+367:     private fun createSectionRadiusSliderItem(): UItem {
+368:         val item = UItem.asIntSlideView(
+369:             1,
+370:             0,
+371:             getSectionRadiusDp(),
+372:             SECTION_RADIUS_MAX_DP,
+373:             this::formatSectionRadius
+374:         ) { value ->
+375:             sectionRadius = value.toFloat()
+376:             handleSectionRadiusChange()
+377:         }
+378:         item.id = AppearanceItem.SECTION_RADIUS.id
+379:         item.text = getString(R.string.Sections)
+380:         return item
+381:     }
+382: 
+383:     private fun formatSectionRadius(value: Int): CharSequence = when (value) {
+384:         0 -> getString(R.string.BlurOff)
+385:         SECTION_RADIUS_MAX_DP -> getString(R.string.PredictiveBackMax)
+386:         else -> "$value dp"
+387:     }
+388: 
+389:     private fun handleDividerStyleChange() {
+390:         Theme.applyCommonTheme()
+391:         listView.invalidate()
+392:         listView.invalidateItemDecorations()
+393:         avatarCornersPreviewCell?.invalidate()
+394:         chatListPreviewCell?.invalidate()
+395:         fabShapeCell?.invalidate()
+396:         filterTabsPreviewCell?.invalidate()
+397:         parentLayout.rebuildFragments(0)
+398:     }
+399: 
+400:     private fun handleSectionRadiusChange() {
+401:         listView.apply {
+402:             setSections()
+403:             invalidate()
+404:             invalidateItemDecorations()
+405:         }
+406:         parentLayout.rebuildFragments(0)
+407:     }
+408: 
+409:     private fun updateMD3Styles() {
+410:         avatarCornersPreviewCell?.updateSliderStyle()
+411:         parentLayout.rebuildFragments(0)
+412:     }
+413: 
+414:     private fun handleActionBarTitleClick() {
+415:         chatListPreviewCell?.updateStatus(true)
+416:         notificationCenter.postNotificationName(NotificationCenter.currentUserPremiumStatusChanged)
+417:     }
+418: 
+419:     private fun handleTabTitleClick() =
+420:         notificationCenter.postNotificationName(NotificationCenter.dialogFiltersUpdated)
+421: 
+422:     private fun handleTabCounterClick() {
+423:         FolderCounters.recountAll()
+424:         notificationCenter.postNotificationName(NotificationCenter.dialogFiltersUpdated)
+425:     }
+426: 
+427:     private fun getAppIconDrawable(): AppIconPreviewDrawable {
+428:         val icon = AppIconController.getSelectedIcon()
+429:         val systemShape = useSystemIconShape
+430:         var drawable = appIconDrawable
+431:         if (drawable == null || appIconDrawableIcon != icon || appIconDrawableShape != systemShape) {
+432:             appIconDrawableIcon = icon
+433:             appIconDrawableShape = systemShape
+434:             drawable = AppIconPreviewDrawable(icon, AndroidUtilities.dp(APP_ICON_PREVIEW_SIZE_DP.toFloat()))
+435:             appIconDrawable = drawable
+436:         }
+437:         return drawable
+438:     }
+439: 
+440:     private fun handleHideAllChatsClick() {
+441:         notificationCenter.postNotificationName(NotificationCenter.dialogFiltersUpdated)
+442:         notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
+443:     }
+444: 
+445:     private fun handleUseSystemFontsClick() {
+446:         AndroidUtilities.clearTypefaceCache()
+447:         parentLayout.rebuildFragments(REBUILD_FLAG_REBUILD_LAST)
+448:     }
+449: 
+450:     private fun currentHeaderBlurStyle() = if (headerBlurStyle in headerBlurStyles) headerBlurStyle else HeaderBlurStyle.DEFAULT
+451: 
+452:     private fun getHeaderBlurStyleName(style: HeaderBlurStyle): CharSequence = getString(
+453:         when (style) {
+454:             HeaderBlurStyle.DEFAULT -> R.string.HeaderBlurDefault
+455:             HeaderBlurStyle.PROGRESSIVE -> R.string.HeaderBlurProgressive
+456:             HeaderBlurStyle.FADE -> R.string.HeaderBlurFade
+457:         }
+458:     )
+459: 
+460:     private fun handleGlassMessageMenuChange() {
+461:         if (!glassMessageMenu || SharedConfig.chatBlurEnabled()) return
+462:         BulletinFactory.of(this).createSimpleBulletin(
+463:             R.raw.info,
+464:             getString(R.string.GlassMessageMenuBlurOff),
+465:             getString(R.string.Enable),
+466:             SharedConfig::toggleChatBlur
+467:         ).show()
+468:     }
+469: 
+470:     private fun handleUseSystemEmojiClick(item: UItem) {
+471:         SharedConfig.toggleUseSystemEmoji()
+472:         item.setChecked(!SharedConfig.useSystemEmoji)
+473:         parentLayout.rebuildFragments(0)
+474:         listView.adapter?.update(true)
+475:     }
+476: }
+
+##### ./TMessagesProj/src/main/java/com/exteragram/messenger/preferences/MainPreferencesActivity.kt [1-227 of 228]
+1: /*
+2: 
+3:  This is the source code of exteraGram for Android.
+4: 
+5:  We do not and cannot prevent the use of our code,
+6:  but be respectful and credit the original author.
+7: 
+8:  Copyright @exteraGram, 2022-2026
+9: 
+10:  Licensed under the GNU GPL v. 3 or later, with the additional terms
+11:  in ADDITIONAL_TERMS.md at the root of the repository.
+12: 
+13: */
+14: 
+15: package com.exteragram.messenger.preferences
+16: 
+17: import android.content.Context
+18: import android.view.HapticFeedbackConstants
+19: import android.view.View
+20: import com.exteragram.messenger.plugins.PluginsController
+21: import com.exteragram.messenger.plugins.ui.PluginsActivity
+22: import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActivity
+23: import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
+24: import com.exteragram.messenger.preferences.components.CommunityCardCell
+25: import com.exteragram.messenger.preferences.components.HeaderSettingsCell
+26: import com.exteragram.messenger.useSystemIconShape
+27: import com.exteragram.messenger.utils.addIf
+28: import com.exteragram.messenger.utils.system.VibratorUtils
+29: import org.telegram.messenger.AndroidUtilities
+30: import org.telegram.messenger.BuildVars
+31: import org.telegram.messenger.LocaleController.formatPluralString
+32: import org.telegram.messenger.LocaleController.getString
+33: import org.telegram.messenger.NotificationCenter
+34: import org.telegram.messenger.R
+35: import org.telegram.messenger.browser.Browser
+36: import org.telegram.tgnet.TLRPC
+37: import org.telegram.ui.ActionBar.ActionBar
+38: import org.telegram.ui.Components.ItemOptions
+39: import org.telegram.ui.Components.UItem
+40: import org.telegram.ui.Components.UniversalAdapter
+41: import org.telegram.ui.LaunchActivity
+42: import org.telegram.ui.community.CommunitySheet
+43: import java.util.ArrayList
+44: 
+45: class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.NotificationCenterDelegate {
+46: 
+47:     enum class PreferenceItem {
+48:         HEADER_CELL,
+49:         GENERAL_CATEGORY,
+50:         APPEARANCE_CATEGORY,
+51:         CHATS_CATEGORY,
+52:         PLUGINS_CATEGORY,
+53:         OTHER_CATEGORY,
+54:         CHANNEL,
+55:         FORUM,
+56:         CROWDIN,
+57:         COMMUNITY,
+58:         SOURCE_CODE;
+59: 
+60:         val id: Int = ordinal + 1
+61:     }
+62: 
+63:     private lateinit var headerSettingsCell: HeaderSettingsCell
+64:     private var communityRequested = false
+65: 
+66:     override fun getTitle(): String = getString(R.string.Preferences)
+67:     override fun needHideTitle(): Boolean = true
+68: 
+69:     override fun onFragmentCreate(): Boolean {
+70:         notificationCenter.addWeakObserver(this, NotificationCenter.chatInfoDidLoad)
+71:         return super.onFragmentCreate()
+72:     }
+73: 
+74:     override fun onFragmentDestroy() {
+75:         notificationCenter.removeObserver(this, NotificationCenter.chatInfoDidLoad)
+76:         super.onFragmentDestroy()
+77:     }
+78: 
+79:     override fun createView(context: Context): View {
+80:         headerSettingsCell = HeaderSettingsCell(context)
+81:         fragmentView = super.createView(context)
+82:         if (parentLayout?.isRightLayout == true) actionBar.setBackButtonImage(R.drawable.ic_ab_close)
+83:         requestCommunity()
+84:         return fragmentView
+85:     }
+86: 
+87:     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+88:         items.add(UItem.asCustomShadow(headerSettingsCell, 198).setId(PreferenceItem.HEADER_CELL.id))
+89: 
+90:         items.add(UItem.asHeader(getString(R.string.Categories)))
+91:         items.add(uButton(PreferenceItem.GENERAL_CATEGORY, getString(R.string.General), R.drawable.msg_media, linkAlias = "general"))
+92:         items.add(uButton(PreferenceItem.APPEARANCE_CATEGORY, getString(R.string.Appearance), R.drawable.msg_theme, linkAlias = "appearance"))
+93:         items.add(uButton(PreferenceItem.CHATS_CATEGORY, getString(R.string.SearchAllChatsShort), R.drawable.msg_discussion, linkAlias = "chats"))
+94:         items.addIf(PluginsController.isPluginEngineSupported(), uButton(PreferenceItem.PLUGINS_CATEGORY, getString(R.string.Plugins), R.drawable.msg_plugins, linkAlias = "plugins"))
+95:         items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
+96:         items.add(UItem.asShadow())
+97: 
+98:         items.add(UItem.asHeader(getString(R.string.Links)))
+99:         val community = findCommunity()
+100:         val linkedPeers = community?.let { messagesController.getChatFull(it.id)?.linked_peers }
+101:         val chat = community ?: findChannel()
+102:         val title = chat?.title ?: getString(R.string.exteraAppName)
+103:         val subtitle = if (linkedPeers.isNullOrEmpty()) "@$CHANNEL_USERNAME · @$FORUM_USERNAME" else formatPluralString("CommunityWithChats", linkedPeers.size)
+104:         items.add(
+105:             CommunityCardCell.Factory.of(PreferenceItem.COMMUNITY.id, chat, title, subtitle)
+106:                 .setLinkAlias("community", this)
+107:                 .setLinkAlias("channel", this)
+108:                 .setLinkAlias("chat", this)
+109:         )
+110:         items.add(uButton(PreferenceItem.CROWDIN, getString(R.string.Crowdin), R.drawable.msg_translate, "Crowdin", linkAlias = "crowdin"))
+111:         items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_delete, "GitHub", showDivider = false, linkAlias = "sourceCode"))
+112:         items.add(UItem.asShadow())
+113:     }
+114: 
+115:     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+116:         if (item.id <= 0 || item.id > PreferenceItem.entries.size) return
+117:         val clickedItem = PreferenceItem.entries[item.id - 1]
+118:         when (clickedItem) {
+119:             PreferenceItem.HEADER_CELL -> if (!BuildVars.PM_BUILD) (parentActivity as? LaunchActivity)?.checkAppUpdate(true)
+120:             PreferenceItem.GENERAL_CATEGORY -> presentFragment(GeneralPreferencesActivity())
+121:             PreferenceItem.APPEARANCE_CATEGORY -> presentFragment(AppearancePreferencesActivity())
+122:             PreferenceItem.CHATS_CATEGORY -> presentFragment(ChatsPreferencesActivity())
+123:             PreferenceItem.PLUGINS_CATEGORY -> presentFragment(PluginsActivity())
+124:             PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
+125:             PreferenceItem.CHANNEL -> messagesController.openByUserName(CHANNEL_USERNAME, this, 1)
+126:             PreferenceItem.FORUM -> messagesController.openByUserName(FORUM_USERNAME, this, 1)
+127:             PreferenceItem.COMMUNITY -> {
+128:                 val community = findCommunity()
+129:                 if (community != null) {
+130:                     showDialog(CommunitySheet(this, community.id))
+131:                 } else {
+132:                     showCommunityOptions(view)
+133:                 }
+134:             }
+135:             PreferenceItem.CROWDIN -> Browser.openUrl(parentActivity, "https://crowdin.com/project/exteralocales")
+136:             PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
+137:         }
+138:     }
+139: 
+140:     override fun onLongClick(item: UItem, view: View, position: Int, x: Float, y: Float): Boolean {
+141:         if (item.id <= 0 || item.id > PreferenceItem.entries.size) return false
+142:         val clickedItem = PreferenceItem.entries[item.id - 1]
+143:         if (clickedItem == PreferenceItem.HEADER_CELL) {
+144:             useSystemIconShape = !useSystemIconShape
+145:             view.performHapticFeedback(VibratorUtils.getType(HapticFeedbackConstants.KEYBOARD_TAP), HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
+146:             view.invalidate()
+147:             return true
+148:         }
+149:         return super.onLongClick(item, view, position, x, y)
+150:     }
+151: 
+152:     override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
+153:         if (id != NotificationCenter.chatInfoDidLoad) return
+154:         val chatFull = args.getOrNull(0) as? TLRPC.ChatFull ?: return
+155:         val source = findChat(COMMUNITY_SOURCE_USERNAME) ?: return
+156:         if (chatFull.id == source.id || chatFull.id == source.linked_community_id) {
+157:             findCommunity()?.let { if (chatFull.id == source.id) loadCommunityInfo(it) }
+158:             listView.adapter?.update(true)
+159:         }
+160:     }
+161: 
+162:     private fun showCommunityOptions(view: View) {
+163:         ItemOptions.makeOptions(this, view).apply {
+164:             add(R.drawable.msg_channel, getString(R.string.ProfileChannel)) {
+165:                 messagesController.openByUserName(CHANNEL_USERNAME, this@MainPreferencesActivity, 1)
+166:             }
+167:             add(R.drawable.msg_groups, getString(R.string.SearchAllChatsShort)) {
+168:                 messagesController.openByUserName(FORUM_USERNAME, this@MainPreferencesActivity, 1)
+169:             }
+170:             setScrimViewBackground(listView.getClipBackground(view))
+171:             setDismissOnMoveOutside(true)
+172:             show()
+173:         }
+174:     }
+175: 
+176:     private fun findChat(username: String): TLRPC.Chat? = messagesController.getUserOrChat(username) as? TLRPC.Chat
+177: 
+178:     private fun findChannel(): TLRPC.Chat? = findChat(CHANNEL_USERNAME)
+179: 
+180:     private fun findCommunity(): TLRPC.Chat? =
+181:         findChat(COMMUNITY_SOURCE_USERNAME)?.linked_community_id?.takeIf { it != 0L }?.let(messagesController::getChat)
+182: 
+183:     private fun requestCommunity() {
+184:         if (communityRequested) return
+185:         communityRequested = true
+186:         if (findChannel() == null) {
+187:             messagesController.userNameResolver.resolve(CHANNEL_USERNAME) { _ ->
+188:                 if (findChannel() != null) listView.adapter?.update(true)
+189:             }
+190:         }
+191:         val source = findChat(COMMUNITY_SOURCE_USERNAME)
+192:         if (source != null) {
+193:             requestCommunity(source)
+194:             return
+195:         }
+196:         messagesController.userNameResolver.resolve(COMMUNITY_SOURCE_USERNAME) { _ ->
+197:             val resolved = findChat(COMMUNITY_SOURCE_USERNAME) ?: return@resolve
+198:             requestCommunity(resolved)
+199:             listView.adapter?.update(true)
+200:         }
+201:     }
+202: 
+203:     private fun requestCommunity(source: TLRPC.Chat) {
+204:         if (source.linked_community_id == 0L) return
+205:         val community = messagesController.getChat(source.linked_community_id)
+206:         if (community == null) {
+207:             messagesController.loadFullChat(source.id, classGuid, false)
+208:         } else {
+209:             loadCommunityInfo(community)
+210:         }
+211:     }
+212: 
+213:     private fun loadCommunityInfo(community: TLRPC.Chat) {
+214:         if (messagesController.getChatFull(community.id) == null) {
+215:             messagesController.loadFullChat(community.id, classGuid, false)
+216:         }
+217:     }
+218: 
+219:     override fun getListTopPadding(topInset: Int): Int =
+220:         topInset + ActionBar.getCurrentActionBarHeight() - AndroidUtilities.dp(20f)
+221: 
+222:     private companion object {
+223:         const val CHANNEL_USERNAME = "exteraGram"
+224:         const val FORUM_USERNAME = "exteraForum"
+225:         const val COMMUNITY_SOURCE_USERNAME = "exteraDevLog"
+226:     }
+227: }
+
+##### grep onActivityResult|fun onItemClick|abstract|open fun|PreferenceItem|createPreferences|getPreferences|class  in BasePreferencesActivity.kt
+60: abstract class BasePreferencesActivity : BaseFragment() {
+86: override fun onItemClick(id: Int) {
+166: private inner class HeaderContentView(context: Context) : FrameLayout(context), Theme.Colorable {
+199: abstract fun getTitle(): String
+201: protected open fun initializeOptionStrings() {}
+271: protected open fun needHideTitle(): Boolean = false
+273: protected open fun hasHeaderFade(): Boolean = true
+280: protected abstract fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter)
+282: protected open fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {}
+284: protected open fun onLongClick(item: UItem, view: View, position: Int, x: Float, y: Float): Boolean {
+350: protected open fun getListTopPadding(topInset: Int): Int =
+353: protected open fun createPinnedHeader(context: Context, glassFactory: BlurredBackgroundDrawableViewFactory): View? = null
+
+##### grep getIsPinned|public boolean isPinned|boolean getIsPinned|public long getDialogId in DialogCell.java
+970: public long getDialogId() {
+989: reorderIconProgress = getIsPinned() && drawReorder ? 1.0f : 0.0f;
+1044: reorderIconProgress = getIsPinned() && drawReorder ? 1.0f : 0.0f;
+1176: public boolean getIsPinned() {
+2439: timeWidth += dp(getIsPinned() ? 24 : 0);
+2669: if (getIsPinned()) {
+
+##### grep getItem\(int|public .* getItem in DialogsAdapter.java
+231: public long getItemId(int position) {
+236: public int getItemCount() {
+455: public Object getItem(int i) {
+1250: public int getItemViewType(int i) {
+1859: public int getItemHeight(int position) {
+
+##### grep getSingleSectionRadius|protected .*drawSectionBackground in RecyclerListView.java
+1655: protected void drawSectionBackground(Canvas canvas, int fromAdapterPosition, int toAdapterPosition, int color) {
+1658: protected void drawSectionBackground(Canvas canvas, int fromAdapterPosition, int toAdapterPosition, int color, int topMargin, int bottomMargin) {
+1690: float radius = getSingleSectionRadius(AndroidUtilities.rectTmp);
+3854: float radius = from == to && !hasAbove && !hasBelow && isRoundSectionView(from) ? getSingleSectionRadius(AndroidUtilities.rectTmp) : sectionRadius;
+3862: private float getSingleSectionRadius(RectF rect) {
+3918: return getSingleSectionRadius(rect);
+
+##### grep onActivityResultFragment|public boolean presentFragment|public void finishFragment\(\)|getParentActivity\(\) in BaseFragment.java
+595: public void finishFragment() {
+661: if (hasForceLightStatusBar() && !AndroidUtilities.isTablet() && getParentLayout().getLastFragment() == this && getParentActivity() != null && !finishing) {
+662: AndroidUtilities.setLightStatusBar(getParentActivity(), Theme.getColor(Theme.key_actionBarDefault) == Color.WHITE);
+772: public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+810: public boolean presentFragmentAsPreview(BaseFragment fragment) {
+814: public boolean presentFragmentAsPreviewWithMenu(BaseFragment fragment, ActionBarPopupWindow.ActionBarPopupWindowLayout menu) {
+818: public boolean presentFragment(BaseFragment fragment) {
+822: public boolean presentFragment(BaseFragment fragment, boolean removeLast) {
+826: public boolean presentFragment(BaseFragment fragment, boolean removeLast, boolean forceWithoutAnimation) {
+830: public boolean presentFragment(INavigationLayout.NavigationParams params) {
