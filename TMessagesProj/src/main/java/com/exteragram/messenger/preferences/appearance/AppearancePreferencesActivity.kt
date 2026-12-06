@@ -382,7 +382,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                 parentLayout.rebuildFragments(0)
             }
             AppearanceItem.CHAT_CARDS_BG ->
-                showListDialog(item, arrayOf<CharSequence>("Выбрать из галереи", "Убрать фон"), "Фон закреплённых", if (org.telegram.ui.Components.ChatCards.hasBg()) 0 else 1) { i ->
+                showListDialog(item, arrayOf<CharSequence>("Выбрать из галереи", "Убрать фон"), "Фон закреплённых", -1) { i ->
                     if (i == 0) {
                         pickChatCardsBg()
                     } else {
@@ -391,7 +391,7 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                     }
                 }
             AppearanceItem.CHAT_CARDS_UNDER ->
-                showListDialog(item, rgUnderNames, "Фон под чатами", chatCardsUnder.coerceIn(0, 3)) { i ->
+                showListDialog(item, rgUnderNames, "Фон под чатами", -1) { i ->
                     when (i) {
                         0, 1 -> {
                             chatCardsUnder = i
