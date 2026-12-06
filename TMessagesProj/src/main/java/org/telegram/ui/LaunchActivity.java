@@ -6323,6 +6323,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     public void checkAppUpdate(boolean force, Browser.Progress progress) {
+        com.exteragram.messenger.updater.RynuluUpdater.check(this, force);
+        if (true) {
+            return;
+        }
         if (!force) {
             long now = System.currentTimeMillis();
             if (Math.abs(now - SharedConfig.lastUpdateCheckTime) < TimeUnit.MINUTES.toMillis(30)

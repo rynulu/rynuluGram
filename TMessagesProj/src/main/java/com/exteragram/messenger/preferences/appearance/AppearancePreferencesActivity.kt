@@ -15,6 +15,8 @@
 package com.exteragram.messenger.preferences.appearance
 
 import android.content.Context
+import android.app.Activity
+import android.content.Intent
 import android.os.Build
 import android.view.View
 import com.exteragram.messenger.*
@@ -98,12 +100,21 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         GLASS_PREVIEW,
         GLASS_OUTLINE_COLOR,
         GLASS_SHEEN_SIDE,
-        GLASS_SHEEN_WIDTH;
+        GLASS_SHEEN_WIDTH,
+        CHAT_CARDS_MERGE,
+        CHAT_CARDS_BG,
+        CHAT_CARDS_OUTLINE,
+        CHAT_CARDS_DIM,
+        CHAT_CARDS_BLUR,
+        RG_UPDATE_AUTO,
+        RG_UPDATE_DAYS,
+        RG_UPDATE_NOW;
 
         val id: Int = ordinal + 1
     }
 
     private lateinit var titles: Array<CharSequence>
+    private val rgIntervalNames: Array<CharSequence> = arrayOf("Раз в 2 дня", "Раз в 4 дня", "Раз в 7 дней")
     private lateinit var tabIconsOptions: Array<CharSequence>
     private lateinit var tabCounterModes: Array<CharSequence>
     private lateinit var dividerStyles: Array<CharSequence>
@@ -241,6 +252,20 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(AppearanceItem.DIVIDER_STYLE, getString(R.string.DividerStyle), value = dividerStyles[dividerStyle.ordinal], linkAlias = "dividerStyle"))
         items.add(UItem.asShadow())
 
+        items.add(UItem.asHeader("Карточки чатов"))
+        items.add(uCheck(AppearanceItem.CHAT_CARDS_MERGE, "Объединять чаты в карточки", chatCardsMerge, subtext = "Закреплённые и обычные чаты — два больших блока"))
+        items.add(uButton(AppearanceItem.CHAT_CARDS_BG, "Фон закреплённых", value = if (org.telegram.ui.Components.ChatCards.hasBg()) "Выбран" else "Без фона"))
+        items.add(uCheck(AppearanceItem.CHAT_CARDS_OUTLINE, "Обводка карточек", chatCardsOutline, subtext = "Тонкая светлая линия по контуру"))
+        items.add(createCardsDimItem())
+        items.add(createCardsBlurItem())
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader("Обновления rynuluGram"))
+        items.add(uCheck(AppearanceItem.RG_UPDATE_AUTO, "Автопроверка обновлений", rgUpdateAuto, subtext = "Из GitHub Releases"))
+        items.add(uButton(AppearanceItem.RG_UPDATE_DAYS, "Как часто проверять", value = rgIntervalNames[rgUpdateDays.coerceIn(0, 2)]))
+        items.add(uButton(AppearanceItem.RG_UPDATE_NOW, "Проверить сейчас"))
+        items.add(UItem.asShadow())
+
         items.add(UItem.asHeader(getString(R.string.BlurOptions)))
         items.add(UItem.asCustom(AppearanceItem.GLASS_PREVIEW.id, glassPreviewCell))
         items.add(uButton(AppearanceItem.GLASS_OUTLINE_STYLE, getString(R.string.GlassOutlineStyle), value = glassOutlineStyles[glassOutlineStyle.ordinal], linkAlias = "glassOutlineStyle"))
@@ -348,8 +373,70 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
                 toggleBooleanSettingAndRefresh(item) { glassMessageMenu = it }
                 handleGlassMessageMenuChange()
             }
+            AppearanceItem.CHAT_CARDS_MERGE -> {
+                toggleBooleanSettingAndRefresh(item) { chatCardsMerge = it }
+                parentLayout.rebuildFragments(0)
+            }
+            AppearanceItem.CHAT_CARDS_OUTLINE -> {
+                toggleBooleanSettingAndRefresh(item) { chatCardsOutline = it }
+                parentLayout.rebuildFragments(0)
+            }
+            AppearanceItem.CHAT_CARDS_BG ->
+                showListDialog(item, arrayOf<CharSequence>("Выбрать из галереи", "Убрать фон"), "Фон закреплённых", if (org.telegram.ui.Components.ChatCards.hasBg()) 0 else 1) { i ->
+                    if (i == 0) {
+                        pickChatCardsBg()
+                    } else {
+                        org.telegram.ui.Components.ChatCards.removeBg()
+                        listView.adapter?.update(true)
+                    }
+                }
+            AppearanceItem.RG_UPDATE_AUTO -> toggleBooleanSettingAndRefresh(item) { rgUpdateAuto = it }
+            AppearanceItem.RG_UPDATE_DAYS ->
+                showListDialog(item, rgIntervalNames, "Как часто проверять", rgUpdateDays.coerceIn(0, 2)) { i ->
+                    rgUpdateDays = i
+                }
+            AppearanceItem.RG_UPDATE_NOW -> com.exteragram.messenger.updater.RynuluUpdater.check(parentActivity, true)
             else -> {}
         }
+    }
+
+    private fun createCardsDimItem(): UItem {
+        val item = UItem.asIntSlideView(1, 0, chatCardsDim.coerceIn(0, 100), 100, this::formatGlassPercent) { value ->
+            chatCardsDim = value
+            org.telegram.ui.Components.ChatCards.reset()
+        }
+        item.id = AppearanceItem.CHAT_CARDS_DIM.id
+        item.text = "Затемнение карточки"
+        return item
+    }
+
+    private fun createCardsBlurItem(): UItem {
+        val item = UItem.asIntSlideView(1, 0, chatCardsBlur.coerceIn(0, 100), 100, this::formatGlassPercent) { value ->
+            chatCardsBlur = value
+            org.telegram.ui.Components.ChatCards.reset()
+        }
+        item.id = AppearanceItem.CHAT_CARDS_BLUR.id
+        item.text = "Размытие фона"
+        return item
+    }
+
+    private fun pickChatCardsBg() {
+        val a = parentActivity ?: return
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        a.startActivityForResult(Intent.createChooser(intent, "Фон закреплённых"), 7731)
+    }
+
+    override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == 7731) {
+            if (resultCode == Activity.RESULT_OK && org.telegram.ui.Components.ChatCards.importImage(parentActivity, data?.data)) {
+                listView.adapter?.update(true)
+            }
+            return
+        }
+        super.onActivityResultFragment(requestCode, resultCode, data)
     }
 
     private fun createGlassSheenWidthItem(): UItem {

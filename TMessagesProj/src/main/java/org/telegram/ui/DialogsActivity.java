@@ -2051,6 +2051,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 invalidate();
             }
 
+            org.telegram.ui.Components.ChatCards.draw(canvas, this);
             if (animationSupportListView == null) {
                 super.dispatchDraw(canvas);
             }
