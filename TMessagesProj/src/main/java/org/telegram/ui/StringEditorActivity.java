@@ -198,5 +198,22 @@ public class StringEditorActivity extends BaseFragment {
         filter();
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.reloadInterface);
         if (parentLayout != null) parentLayout.rebuildAllFragmentViews(false, false);
+        askRestart();
+    }
+
+    private void askRestart() {
+        Context context = getParentActivity();
+        if (context == null) return;
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle("Сохранено");
+        builder.setMessage("Чтобы текст обновился на всех экранах, перезапусти приложение.");
+        builder.setPositiveButton("Перезапустить", (d, w) -> {
+            android.content.Intent launch = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
+            if (launch == null) return;
+            context.startActivity(android.content.Intent.makeRestartActivityTask(launch.getComponent()));
+            Runtime.getRuntime().exit(0);
+        });
+        builder.setNegativeButton("Позже", null);
+        org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> showDialog(builder.create()), 200);
     }
 }

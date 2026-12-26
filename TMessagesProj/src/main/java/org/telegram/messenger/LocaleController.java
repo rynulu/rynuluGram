@@ -5068,7 +5068,7 @@ public class LocaleController {
     public static void setOverride(String key, String value) {
         android.content.SharedPreferences.Editor editor = getInstance().overridePrefs().edit();
         if (value == null) editor.remove(key); else editor.putString(key, value);
-        editor.apply();
+        editor.commit();
     }
 
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
