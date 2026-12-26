@@ -142,11 +142,14 @@ public class LanguageSelectActivity extends BaseFragment implements Notification
             public void onItemClick(int id) {
                 if (id == -1) {
                     finishFragment();
+                } else if (id == 1) {
+                    presentFragment(new StringEditorActivity());
                 }
             }
         });
 
         SimpleActionBarMenu menu = simpleActionBar.createMenu();
+        menu.addItem(1, R.drawable.msg_edit);
         searchItem = menu.addItem(0, R.drawable.outline_header_search).setIsSearchField(true).setActionBarMenuItemSearchListener(new ActionBarMenuItem.ActionBarMenuItemSearchListener() {
             @Override
             public void onSearchExpand() {

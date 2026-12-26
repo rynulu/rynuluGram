@@ -5053,7 +5053,41 @@ public class LocaleController {
     }
 
     @Nullable
+    // --- string editor ---
+    private android.content.SharedPreferences overridePrefs() {
+        LocaleInfo info = currentLocaleInfo;
+        String lang = info == null ? "default" : info.shortName;
+        return ApplicationLoader.applicationContext.getSharedPreferences("string_overrides_" + lang, Context.MODE_PRIVATE);
+    }
+
+    public static String getOverride(String key) {
+        return getInstance().overridePrefs().getString(key, null);
+    }
+
+    /** value == null removes the override */
+    public static void setOverride(String key, String value) {
+        android.content.SharedPreferences.Editor editor = getInstance().overridePrefs().edit();
+        if (value == null) editor.remove(key); else editor.putString(key, value);
+        editor.apply();
+    }
+
     private String getStringV2(String key, @StringRes int stringRes, String fallback) {
+        if (ApplicationLoader.applicationContext != null) {
+            String name = key;
+            if (name == null && stringRes != 0) {
+                try {
+                    name = ApplicationLoader.applicationContext.getResources().getResourceEntryName(stringRes);
+                } catch (Exception ignore) {}
+            }
+            if (name != null) {
+                String custom = overridePrefs().getString(name, null);
+                if (custom != null) return custom;
+            }
+        }
+        return getStringOriginal(key, stringRes, fallback);
+    }
+
+    private String getStringOriginal(String key, @StringRes int stringRes, String fallback) {
         final Context context = ApplicationLoader.applicationContext;
         String value;
 
