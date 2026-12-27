@@ -99,7 +99,15 @@ public class AiAgentActivity extends BaseFragment {
         bar.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.addView(button(context, "📷", v -> pickPhoto()));
-        input = new EditText(context);
+        input = new EditText(context) {
+            private org.telegram.ui.Components.TextFx fx;
+            @Override
+            public void draw(android.graphics.Canvas canvas) {
+                if (fx == null) fx = new org.telegram.ui.Components.TextFx(this);
+                super.draw(canvas);
+                fx.draw(canvas);
+            }
+        };
         input.setHint("Сообщение");
         input.setMaxLines(5);
         input.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));

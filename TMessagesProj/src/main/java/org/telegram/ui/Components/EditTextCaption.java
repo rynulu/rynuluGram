@@ -76,6 +76,15 @@ import java.util.List;
 
 public class EditTextCaption extends EditTextBoldCursor implements FloatingToolbar.StyleDelegate {
 
+    private TextFx textFx;
+
+    @Override
+    public void draw(android.graphics.Canvas canvas) {
+        if (textFx == null) textFx = new TextFx(this);
+        super.draw(canvas);
+        textFx.draw(canvas);
+    }
+
     private static final int ACCESSIBILITY_ACTION_SHARE = 0x10000000;
 
     private String caption;
