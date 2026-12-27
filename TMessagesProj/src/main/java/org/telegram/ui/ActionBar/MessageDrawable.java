@@ -615,7 +615,7 @@ public class MessageDrawable extends Drawable {
             return;
         }
         Rect bounds = getBounds();
-        if (!shouldRemoveMessageTail() && paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
+        if (!GlassBubbles.on(isOut) && !shouldRemoveMessageTail() && paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
             Drawable background = getBackgroundDrawable();
             if (background != null) {
                 background.setBounds(bounds);
@@ -673,7 +673,18 @@ public class MessageDrawable extends Drawable {
             generatePath(path, bounds, padding, rad, smallRad, nearRad, top, drawFullBottom, drawFullTop, paintToUse != null);
         }
 
-        if (paintToUse == null && gradientShader == null) {
+        if (paintToUse == null && GlassBubbles.on(isOut)) {
+            if (gradientShader == null && overrideColor != null) {
+                colorAlpha = Color.alpha(overrideColor);
+                paint.setColor(overrideColor);
+            }
+            int wasAlpha = p.getAlpha();
+            int full = gradientShader == null ? colorAlpha * alpha / 255 : alpha;
+            p.setAlpha(full * GlassBubbles.opacity(isOut) / 100);
+            canvas.drawPath(path, p);
+            p.setAlpha(wasAlpha);
+            GlassBubbles.border(canvas, path, bounds, alpha);
+        } else if (paintToUse == null && gradientShader == null) {
             if (overrideColor != null) {
                 colorAlpha = Color.alpha(overrideColor);
                 paint.setColor(overrideColor);

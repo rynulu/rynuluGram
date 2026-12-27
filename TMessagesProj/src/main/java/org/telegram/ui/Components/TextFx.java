@@ -3,6 +3,8 @@ package org.telegram.ui.Components;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.animation.ValueAnimator;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.text.Editable;
@@ -12,44 +14,43 @@ import android.text.TextPaint;
 import android.text.TextWatcher;
 import android.text.style.CharacterStyle;
 import android.text.style.UpdateAppearance;
+import android.view.HapticFeedbackConstants;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.EditText;
+
+import org.telegram.messenger.ApplicationLoader;
+import org.telegram.ui.ActionBar.Theme;
 
 import java.util.ArrayList;
 
 public class TextFx implements TextWatcher {
 
-    private static class Fade extends CharacterStyle implements UpdateAppearance {
-        float alpha;
+    public static SharedPreferences prefs() {
+        return ApplicationLoader.applicationContext.getSharedPreferences("text_fx2", Context.MODE_PRIVATE);
+    }
+
+    private static boolean on() { return prefs().getBoolean("on", true); }
+    private static int get(String key, int def) { return prefs().getInt(key, def); }
+
+    private static class Appear extends CharacterStyle implements UpdateAppearance {
+        float t;
+        final int style = get("in_style", 1);
         @Override
         public void updateDrawState(TextPaint paint) {
-            paint.setAlpha((int) (paint.getAlpha() * alpha));
+            if (style == 3) { // из акцентного цвета в обычный
+                paint.setColor(androidx.core.graphics.ColorUtils.blendARGB(
+                        Theme.getColor(Theme.key_chats_actionBackground), paint.getColor(), t));
+                return;
+            }
+            paint.setAlpha((int) (paint.getAlpha() * t));
+            if (style == 1) paint.baselineShift += (int) (dp(8) * (1 - t));
+            if (style == 2) paint.baselineShift -= (int) (dp(8) * (1 - t));
         }
     }
 
     private static class Ghost {
         String text;
-        float x, y, progress;
-    }
-
-    public static final String[] NAMES = {"Выключены", "Быстрые", "Обычные", "Медленные"};
-    private static final float[] SCALE = {0f, 0.6f, 1f, 1.8f};
-
-    private static android.content.SharedPreferences prefs() {
-        return org.telegram.messenger.ApplicationLoader.applicationContext
-                .getSharedPreferences("text_fx", android.content.Context.MODE_PRIVATE);
-    }
-
-    private static int speed() {
-        return prefs().getInt("speed", 2);
-    }
-
-    public static String speedName() {
-        return NAMES[speed()];
-    }
-
-    public static void setSpeed(int speed) {
-        prefs().edit().putInt("speed", speed).apply();
+        float x, y, t;
     }
 
     private final EditText view;
@@ -66,15 +67,15 @@ public class TextFx implements TextWatcher {
 
     private static ValueAnimator animator(int duration) {
         ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration((long) (duration * SCALE[speed()]));
-        a.setInterpolator(new DecelerateInterpolator(1.5f));
+        a.setDuration(duration);
+        a.setInterpolator(new DecelerateInterpolator(1.8f));
         return a;
     }
 
     @Override
     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
         Layout layout = view.getLayout();
-        if (speed() == 0 || layout == null || !view.isFocused() || count <= after || count > 40) return;
+        if (!on() || layout == null || !view.isFocused() || count <= after || count > 40) return;
         for (int i = start; i < start + count; ) {
             int step = Character.charCount(Character.codePointAt(s, i));
             Ghost g = new Ghost();
@@ -83,10 +84,10 @@ public class TextFx implements TextWatcher {
             g.y = view.getExtendedPaddingTop() + layout.getLineBaseline(layout.getLineForOffset(i));
             ghosts.add(g);
             i += step;
-            ValueAnimator a = animator(260);
+            ValueAnimator a = animator(get("out_time", 300));
             a.addUpdateListener(v -> {
-                g.progress = (float) v.getAnimatedValue();
-                if (g.progress >= 1f) ghosts.remove(g);
+                g.t = (float) v.getAnimatedValue();
+                if (g.t >= 1f) ghosts.remove(g);
                 view.invalidate();
             });
             a.start();
@@ -95,20 +96,22 @@ public class TextFx implements TextWatcher {
 
     @Override
     public void onTextChanged(CharSequence s, int start, int before, int count) {
-        if (speed() == 0 || !(s instanceof Editable) || !view.isFocused() || count <= before || count > 200) return;
+        if (!on() || !(s instanceof Editable) || !view.isFocused()) return;
+        if (prefs().getBoolean("haptic", false) && count != before) {
+            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        }
+        if (count <= before || count > 200) return;
         Editable text = (Editable) s;
-        Fade fade = new Fade();
-        text.setSpan(fade, start, start + count, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        ValueAnimator a = animator(240);
+        Appear span = new Appear();
+        // анимируем только новые символы
+        text.setSpan(span, start + before, start + count, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ValueAnimator a = animator(get("in_time", 260));
         a.addUpdateListener(v -> {
-            fade.alpha = (float) v.getAnimatedValue();
-            int from = text.getSpanStart(fade), to = text.getSpanEnd(fade);
+            span.t = (float) v.getAnimatedValue();
+            int from = text.getSpanStart(span), to = text.getSpanEnd(span);
             if (from < 0) return;
-            if (fade.alpha >= 1f) {
-                text.removeSpan(fade);
-            } else {
-                text.setSpan(fade, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
+            if (span.t >= 1f) text.removeSpan(span);
+            else text.setSpan(span, from, to, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         });
         a.start();
     }
@@ -116,16 +119,15 @@ public class TextFx implements TextWatcher {
     @Override
     public void afterTextChanged(Editable s) {}
 
-    /** вызывать после super.draw(canvas) */
     public void draw(Canvas canvas) {
         boolean selected = view.getSelectionStart() != view.getSelectionEnd();
         if (selected != hadSelection) {
             hadSelection = selected;
             if (selection != null) selection.cancel();
             view.setHighlightColor(highlight);
-            if (selected && speed() != 0) {
+            if (selected && on() && prefs().getBoolean("select", true)) {
                 int full = highlight >>> 24;
-                selection = animator(280);
+                selection = animator(300);
                 selection.addUpdateListener(v -> view.setHighlightColor(
                         (highlight & 0x00ffffff) | ((int) (full * (float) v.getAnimatedValue()) << 24)));
                 selection.start();
@@ -135,9 +137,15 @@ public class TextFx implements TextWatcher {
         Paint paint = new Paint(view.getPaint());
         paint.setColor(view.getCurrentTextColor());
         int alpha = paint.getAlpha();
+        int style = get("out_style", 0);
+        float distance = dp(get("distance", 14));
         for (Ghost g : ghosts) {
-            paint.setAlpha((int) (alpha * (1f - g.progress)));
-            canvas.drawText(g.text, g.x, g.y + dp(10) * g.progress, paint);
+            paint.setAlpha((int) (alpha * (1f - g.t)));
+            float y = style == 0 ? g.y + distance * g.t : style == 1 ? g.y - distance * g.t : g.y;
+            canvas.save();
+            if (style == 2) canvas.scale(1 - g.t, 1 - g.t, g.x, g.y);
+            canvas.drawText(g.text, g.x, y, paint);
+            canvas.restore();
         }
     }
 }
