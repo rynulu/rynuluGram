@@ -871,6 +871,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(8, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_devices, getString(R.string.SettingsDevices), getString(R.string.SettingsDevicesInfo), getDevicesCount()));
         items.add(SettingCell.Factory.of(9, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), getString(R.string.SettingsPowerSavingInfo)));
         items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), null, LocaleController.getCurrentLanguageName()));
+        items.add(SettingCell.Factory.of(102, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.msg_edit, "Анимации текста", null, org.telegram.ui.Components.TextFx.speedName()));
         items.add(SettingCell.Factory.of(101, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_bot, "ИИ-агент"));
         items.add(SettingCell.Factory.of(100, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.msg_openin, "Плавающая кнопка", null, QuickButton.label()));
 
@@ -1025,6 +1026,15 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 101:
                 presentSettingFragment(new AiAgentActivity());
+                break;
+            case 102:
+                showDialog(new org.telegram.ui.ActionBar.AlertDialog.Builder(getParentActivity())
+                        .setTitle("Анимации текста")
+                        .setItems(org.telegram.ui.Components.TextFx.NAMES, (d, which) -> {
+                            org.telegram.ui.Components.TextFx.setSpeed(which);
+                            listView.adapter.update(true);
+                        })
+                        .create());
                 break;
             case 10:
                 presentSettingFragment(new LanguageSelectActivity());

@@ -32,6 +32,26 @@ public class TextFx implements TextWatcher {
         float x, y, progress;
     }
 
+    public static final String[] NAMES = {"Выключены", "Быстрые", "Обычные", "Медленные"};
+    private static final float[] SCALE = {0f, 0.6f, 1f, 1.8f};
+
+    private static android.content.SharedPreferences prefs() {
+        return org.telegram.messenger.ApplicationLoader.applicationContext
+                .getSharedPreferences("text_fx", android.content.Context.MODE_PRIVATE);
+    }
+
+    private static int speed() {
+        return prefs().getInt("speed", 2);
+    }
+
+    public static String speedName() {
+        return NAMES[speed()];
+    }
+
+    public static void setSpeed(int speed) {
+        prefs().edit().putInt("speed", speed).apply();
+    }
+
     private final EditText view;
     private final ArrayList<Ghost> ghosts = new ArrayList<>();
     private ValueAnimator selection;
@@ -46,7 +66,7 @@ public class TextFx implements TextWatcher {
 
     private static ValueAnimator animator(int duration) {
         ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(duration);
+        a.setDuration((long) (duration * SCALE[speed()]));
         a.setInterpolator(new DecelerateInterpolator(1.5f));
         return a;
     }
@@ -54,7 +74,7 @@ public class TextFx implements TextWatcher {
     @Override
     public void beforeTextChanged(CharSequence s, int start, int count, int after) {
         Layout layout = view.getLayout();
-        if (layout == null || !view.isFocused() || count <= after || count > 40) return;
+        if (speed() == 0 || layout == null || !view.isFocused() || count <= after || count > 40) return;
         for (int i = start; i < start + count; ) {
             int step = Character.charCount(Character.codePointAt(s, i));
             Ghost g = new Ghost();
@@ -75,7 +95,7 @@ public class TextFx implements TextWatcher {
 
     @Override
     public void onTextChanged(CharSequence s, int start, int before, int count) {
-        if (!(s instanceof Editable) || !view.isFocused() || count <= before || count > 200) return;
+        if (speed() == 0 || !(s instanceof Editable) || !view.isFocused() || count <= before || count > 200) return;
         Editable text = (Editable) s;
         Fade fade = new Fade();
         text.setSpan(fade, start, start + count, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -102,7 +122,8 @@ public class TextFx implements TextWatcher {
         if (selected != hadSelection) {
             hadSelection = selected;
             if (selection != null) selection.cancel();
-            if (selected) {
+            view.setHighlightColor(highlight);
+            if (selected && speed() != 0) {
                 int full = highlight >>> 24;
                 selection = animator(280);
                 selection.addUpdateListener(v -> view.setHighlightColor(
