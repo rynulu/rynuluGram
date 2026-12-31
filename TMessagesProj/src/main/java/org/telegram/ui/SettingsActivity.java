@@ -871,6 +871,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(SettingCell.Factory.of(8, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.settings_devices, getString(R.string.SettingsDevices), getString(R.string.SettingsDevicesInfo), getDevicesCount()));
         items.add(SettingCell.Factory.of(9, IconBackgroundColors.ORANGE_DEEP.top, IconBackgroundColors.ORANGE_DEEP.bottom, R.drawable.settings_power, getString(R.string.SettingsPowerSaving), getString(R.string.SettingsPowerSavingInfo)));
         items.add(SettingCell.Factory.of(10, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_language, getString(R.string.SettingsLanguage), null, LocaleController.getCurrentLanguageName()));
+        items.add(SettingCell.Factory.of(104, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_edit, "Плагин Text Animation", "Авторы: @itskotovski и @mishabotov"));
         items.add(SettingCell.Factory.of(102, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.msg_edit, "Анимация текста"));
         items.add(SettingCell.Factory.of(103, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.msg_palette, "Стеклянные пузыри"));
         items.add(SettingCell.Factory.of(101, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_bot, "ИИ-агент"));
@@ -1033,6 +1034,19 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 103:
                 presentSettingFragment(new FxSettingsActivity(true));
+                break;
+            case 104:
+                try {
+                    java.io.File file = new java.io.File(org.telegram.messenger.AndroidUtilities.getCacheDir(), "text_animation.plugin");
+                    try (java.io.InputStream in = getParentActivity().getAssets().open("bundled_plugins/text_animation.plugin");
+                         java.io.OutputStream out = new java.io.FileOutputStream(file)) {
+                        byte[] buffer = new byte[8192];
+                        for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
+                    }
+                    com.exteragram.messenger.plugins.PluginsController.getInstance().showInstallDialog(this, file.getAbsolutePath());
+                } catch (Exception e) {
+                    org.telegram.messenger.FileLog.e(e);
+                }
                 break;
             case 10:
                 presentSettingFragment(new LanguageSelectActivity());
